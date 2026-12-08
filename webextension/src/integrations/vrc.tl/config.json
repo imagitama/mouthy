@@ -1,0 +1,6 @@
+{
+  "patterns": [
+    "https://vrc.tl/admin/event/create*",
+    "https://vrc.tl/admin/event/detail/*"
+  ]
+}

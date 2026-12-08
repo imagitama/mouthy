@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Mouthy",
+  "version": "1.0.0",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mouthy.work/*"
+      ],
+      "js": [
+        "page-script.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "Transfer data"
+  }
+}

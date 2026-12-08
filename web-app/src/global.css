@@ -1,0 +1,31 @@
+#root {
+  max-width: 100vw;
+  overflow-x: hidden;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+#root.no-scroll {
+  overflow-y: hidden;
+}
+
+.main {
+  position: relative;
+/* fix performances editor horizontal scrolling */
+  min-width: 0;
+}
+
+.clickable:hover {
+  cursor: pointer !important;
+  background: rgba(100, 100, 0, 0.5) !important;
+  outline: 2px solid rgba(100, 100, 0, 0.5);
+}
+
+.markdown-table {
+  width: auto !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+ font-family: "Prompt", sans-serif;
+}

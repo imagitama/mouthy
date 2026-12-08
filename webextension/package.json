@@ -1,0 +1,17 @@
+{
+  "name": "mouthy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.268",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.21.5",
+    "prettier": "^3.10.2",
+    "typescript": "^5.5.0"
+  }
+}
