@@ -1,14 +1,20 @@
 import DownloadIcon from '@mui/icons-material/Download'
-import Button from '@/components/button'
+import Button, { ButtonProps } from '@/components/button'
 
 const DownloadExtensionButton = ({
   url,
   name,
+  ...buttonProps
 }: {
   url: string
   name: string
-}) => (
-  <Button size="large" icon={<DownloadIcon />} url={url} openInNewTab>
+} & ButtonProps) => (
+  <Button
+    size="large"
+    icon={<DownloadIcon />}
+    url={url}
+    openInNewTab
+    {...buttonProps}>
     Install {name} Extension
   </Button>
 )

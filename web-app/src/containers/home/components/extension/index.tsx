@@ -31,6 +31,7 @@ import chromeLoadUnpackedUrl from './assets/chrome-load-unpacked.png'
 import firefoxLoadTemporaryUrl from './assets/firefox-load-temporary.png'
 import Centred from '@/components/centred'
 import DownloadExtensionButton from '@/components/download-extension-button'
+import HintText from '@/components/hint-text'
 
 const InstalledVersion = styled.div``
 
@@ -206,7 +207,14 @@ const Extension = () => {
                 ? FIREFOX_EXTENSION_URL
                 : CHROME_EXTENSION_URL
             }
-            name={browserFamily}></DownloadExtensionButton>
+            name={browserFamily}
+            isDisabled
+          />
+          <br />
+          <HintText>
+            The Chrome and Firefox extensions are pending approval. For now
+            please use the beta below.
+          </HintText>
           <br />
           <br />
           Latest version: &nbsp; {LATEST_VERSION}
