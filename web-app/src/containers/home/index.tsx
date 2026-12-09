@@ -161,6 +161,12 @@ const Home = () => {
             Use this form to create your event. All stored in your browser (you
             can export it at the bottom of this page).
           </BodyText>
+          <BodyText>
+            <strong>
+              Posters are NOT saved (your browser has a limit on how much it can
+              save).
+            </strong>
+          </BodyText>
           <ErrorBoundary>
             <Events />
           </ErrorBoundary>
