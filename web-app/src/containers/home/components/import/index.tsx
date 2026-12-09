@@ -1,15 +1,15 @@
-import CheckboxInput from "@/components/checkbox-input";
-import InfoMessage from "@/components/info-message";
-import useMouthy from "@/hooks/useMouthy";
-import { CustomTheme } from "@/themes";
-import styled from "@emotion/styled";
+import CheckboxInput from '@/components/checkbox-input'
+import InfoMessage from '@/components/info-message'
+import useMouthy from '@/hooks/useMouthy'
+import { CustomTheme } from '@/themes'
+import styled from '@emotion/styled'
 
 const Root = styled.div`
   text-align: center;
 
   & button {
     padding: 1rem;
-    font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+    font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif;
     font-size: 150%;
     margin-right: 0.5rem;
     background: none;
@@ -20,10 +20,10 @@ const Root = styled.div`
     border-radius: ${({ theme }: { theme?: CustomTheme }) =>
       theme!.shape.borderRadius}px;
   }
-`;
+`
 
 const Import = () => {
-  const [data, storeData] = useMouthy();
+  const [data, storeData] = useMouthy()
   return (
     <Root>
       <CheckboxInput
@@ -39,12 +39,16 @@ const Import = () => {
       <br />
       <br />
       <div id="extension-buttons" />
-      <InfoMessage>
-        If there are no buttons shown above ensure you have the latest extension
-        installed. If they still do not show, please report the issue ASAP.
+      <InfoMessage title="No buttons visible?">
+        Ensure you have the extension installed and up to date, you have clubs
+        defined and you have clicked the "Add Event" button above.
+        <br />
+        <br />
+        If you want to re-use an old event, click the "Use This Event" button to
+        fill in the form then click "Add Event".
       </InfoMessage>
     </Root>
-  );
-};
+  )
+}
 
-export default Import;
+export default Import

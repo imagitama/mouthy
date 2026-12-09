@@ -123,17 +123,18 @@ const editableFields: EditableField<Event>[] = [
       />
     ),
   },
-  {
-    name: 'vrchatinstanceid',
-    label: 'VRChat Instance ID',
-    type: fieldTypes.custom,
-    default: null,
-    renderer: ({ value, onChange }) => (
-      <VrchatInstanceIdInput value={value} onChange={onChange} />
-    ),
-    hint: `Force a specific VRChat instance ID here. Leave blank to automatically search for the first VRChat group instance.`,
-    // Note: The VRChat world shows cached data. It will take some time for VRC players to see your new instance ID.
-  } as CustomEditableField<Event, 'vrchatinstanceid'>,
+  // TODO: support this?
+  // {
+  //   name: 'vrchatinstanceid',
+  //   label: 'VRChat Instance ID',
+  //   type: fieldTypes.custom,
+  //   default: null,
+  //   renderer: ({ value, onChange }) => (
+  //     <VrchatInstanceIdInput value={value} onChange={onChange} />
+  //   ),
+  //   hint: `Force a specific VRChat instance ID here. Leave blank to automatically search for the first VRChat group instance.`,
+  //   // Note: The VRChat world shows cached data. It will take some time for VRC players to see your new instance ID.
+  // } as CustomEditableField<Event, 'vrchatinstanceid'>,
 ]
 
 export default editableFields

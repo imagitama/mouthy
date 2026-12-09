@@ -15,6 +15,7 @@ import useScrolling from '@/hooks/useScrolling'
 import { useCallback, useRef, useState } from 'react'
 import Button from '@/components/button'
 import { scrollToElement } from '@/utils'
+import FormControls from '@/components/form-controls'
 
 const Root = styled.div``
 const Section = styled.section`
@@ -150,6 +151,9 @@ const Home = () => {
             uses the URL for opening a new tab for you.
           </BodyText>
           <Clubs />
+          <FormControls>
+            <Heading variant="h3">More platforms coming soon!</Heading>
+          </FormControls>
         </Content>
       </Section>
       <Section>
