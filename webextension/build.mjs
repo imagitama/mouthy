@@ -9,8 +9,11 @@ import { pipeline } from 'stream/promises';
 
 dotenv.config()
 
-const isDev = process.env.NODE_ENV === 'development'
+const isDev = process.argv.includes('--dev')
+const isBeta = process.argv.includes('--beta')
 const betaVersion = process.env.BETA_VERSION || null
+
+if (isBeta && !betaVersion) throw new Error('In beta but no BETA_VERSION')
 
 if (isDev) console.debug(`\n### DEVELOPMENT MODE ###\n`)
 if (betaVersion) console.debug(`### BETA VERSION: ${betaVersion} ###\n`)
@@ -99,7 +102,7 @@ for (const browserName of browserNames) {
 
   console.log(`Outputted to ${outDir}`)
 
-  const zipPath = path.join("dist", `mouthy-${version}_${browserName}.zip`)
+  const zipPath = path.join("dist", `mouthy-${version}_${browserName}${isBeta ? '_beta' : ''}${isDev ? '_dev' : ''}.zip`)
 
   await createZip(zipPath, outDir)
 }

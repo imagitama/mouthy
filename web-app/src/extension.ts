@@ -11,10 +11,10 @@ export const CHROME_EXTENSION_URL = ''
 export const LATEST_BETA_VERSION = '1.1.0.1'
 export const CHROME_BETA_EXTENSION_URL = `${
   inDevelopment() ? 'http://localhost:3000' : WEBSITE_FULL_URL
-}/assets/betas/mouthy-${LATEST_BETA_VERSION}_chrome.zip`
+}/assets/betas/mouthy-${LATEST_BETA_VERSION}_chrome_beta.zip`
 export const FIREFOX_BETA_EXTENSION_URL = `${
   inDevelopment() ? 'http://localhost:3000' : WEBSITE_FULL_URL
-}/assets/betas/mouthy-${LATEST_BETA_VERSION}_firefox.zip`
+}/assets/betas/mouthy-${LATEST_BETA_VERSION}_firefox_beta.zip`
 
 export const sendMessage = (
   type: ContentMessageType,
