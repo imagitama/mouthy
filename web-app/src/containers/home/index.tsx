@@ -22,6 +22,9 @@ const Section = styled.section`
   &:nth-child(even) {
     background-color: rgb(50, 50, 50);
   }
+  & ol {
+    font-size: 125%;
+  }
 `
 const Content = styled.div`
   max-width: 900px;
@@ -117,7 +120,7 @@ const Home = () => {
         <Content>
           <Heading variant="h2">How it works</Heading>
           <ol>
-            <li>Install the extension in your browsers</li>
+            <li>Install the extension in your browser</li>
             <li>Fill out the event form</li>
             <li>Save the event (sends it to the extension)</li>
             <li>
