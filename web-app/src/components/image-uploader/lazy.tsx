@@ -297,7 +297,7 @@ const getImageInfo = async (file: File): Promise<ImageInfo> => {
     const i = new Image()
 
     i.onload = () => {
-      // console.debug(`ImageUploader.getImageInfo.img.onload`)
+      console.debug(`ImageUploader.getImageInfo.img.onload`, { i, file })
 
       let reader = new FileReader()
       reader.readAsDataURL(file)

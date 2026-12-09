@@ -1,75 +1,79 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 
-import { PerformanceFields } from "@/modules/performances";
-import eventFields from "@/editable-fields/events";
-import useMouthy from "@/hooks/useMouthy";
-import { getFileAsDataUrl } from "@/utils/files";
-import { Event, EventFields } from "@/modules/events";
-import { ContentMessageType, sendMessage } from "@/extension";
-import { Delete as DeleteIcon } from "@/icons";
+import { PerformanceFields } from '@/modules/performances'
+import eventFields from '@/editable-fields/events'
+import useMouthy from '@/hooks/useMouthy'
+import { getFileAsDataUrl } from '@/utils/files'
+import { Event, EventFields } from '@/modules/events'
+import { ContentMessageType, sendMessage } from '@/extension'
+import { Delete as DeleteIcon } from '@/icons'
 
-import GenericEditor from "@/components/generic-editor";
-import Button from "@/components/button";
-import ErrorBoundary from "@/components/error-boundary";
-import SuccessMessage from "@/components/success-message";
+import GenericEditor from '@/components/generic-editor'
+import Button, { DeleteButton } from '@/components/button'
+import ErrorBoundary from '@/components/error-boundary'
+import SuccessMessage from '@/components/success-message'
 import Table, {
   TableBody,
   TableCell,
   TableHead,
   TableRow,
-} from "@/components/responsive-table";
-import NoResultsMessage from "@/components/no-results-message";
-import useEvents from "@/hooks/useEvents";
-import FormattedDate from "@/components/formatted-date";
-import Heading from "@/components/heading";
-import DialogButton from "@/components/dialog-button";
-import FormControls from "@/components/form-controls";
+} from '@/components/responsive-table'
+import NoResultsMessage from '@/components/no-results-message'
+import useEvents from '@/hooks/useEvents'
+import FormattedDate from '@/components/formatted-date'
+import Heading from '@/components/heading'
+import DialogButton from '@/components/dialog-button'
+import FormControls from '@/components/form-controls'
 
 const overrideFields: Partial<Event> = {
-  name: "My Event",
-  description: "This is a good event.",
-  genres: ["dnb"],
-  tags: ["good_event"],
+  name: 'My Event',
+  description: 'This is a good event.',
+  genres: ['dnb'],
+  tags: ['good_event'],
   startsat: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
   endsat: new Date(Date.now() + 240 * 60 * 1000).toISOString(),
   performances: [
     {
-      name: "Performer A",
+      name: 'Performer A',
       startsat: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
       endsat: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
-      genres: ["house", "techno"],
+      genres: ['house', 'techno'],
     },
     {
-      name: "Performer B",
+      name: 'Performer B',
       startsat: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
       endsat: new Date(Date.now() + 55 * 60 * 1000).toISOString(),
     },
     {
-      name: "Performer C",
+      name: 'Performer C',
       startsat: new Date(Date.now() + 55 * 60 * 1000).toISOString(),
       endsat: new Date(Date.now() + 160 * 60 * 1000).toISOString(),
     },
   ] as PerformanceFields[],
   vrchatinstanceid:
-    "wrld_6ad41169-1631-40b6-8a8d-491cc39c408b:92902~group(grp_d49c108b-dcf4-49b5-8efa-5cfce12f6c9c)~groupAccessType(plus)~ageGate~region(us)",
-};
+    'wrld_6ad41169-1631-40b6-8a8d-491cc39c408b:92902~group(grp_d49c108b-dcf4-49b5-8efa-5cfce12f6c9c)~groupAccessType(plus)~ageGate~region(us)',
+}
 
-const LIMIT = 3;
+const LIMIT = 3
 
 const ExistingEvents = ({
   setFormFields,
 }: {
-  setFormFields: (event: EventFields) => void;
+  setFormFields: (event: EventFields) => void
 }) => {
-  const [events, , onRemoveByIndex] = useEvents();
-  const [isAllVisible, setIsAllVisible] = useState(false);
-  const isTooMany = events.length > LIMIT;
-  const eventsToShow = isAllVisible ? events : events.slice(0, LIMIT);
+  const [events, , onRemoveByIndex, clear] = useEvents()
+  const [isAllVisible, setIsAllVisible] = useState(false)
+  const isTooMany = events.length > LIMIT
+  const eventsToShow = isAllVisible ? events : events.slice(0, LIMIT)
 
   const onOverrideWithEvent = (event: EventFields) => {
-    console.debug("ExistingEvents.onOverrideWithEvent", event);
-    setFormFields(event);
-  };
+    console.debug('ExistingEvents.onOverrideWithEvent', event)
+    setFormFields(event)
+  }
+
+  const onDeleteAll = () => {
+    clear()
+  }
 
   return (
     <Table>
@@ -105,7 +109,7 @@ const ExistingEvents = ({
                 <DialogButton
                   dialog={
                     <>
-                      Are you sure you want to delete? <br />
+                      Are you sure you want to delete?
                       <FormControls>
                         <Button onClick={() => onRemoveByIndex(i)}>
                           Delete!
@@ -115,23 +119,24 @@ const ExistingEvents = ({
                   }
                   icon={<DeleteIcon />}
                   color="secondary"
-                />{" "}
+                />{' '}
                 <DialogButton
                   color="secondary"
-                  dialog={
+                  dialog={({ close }) => (
                     <>
                       Are you sure you want to override the form with this
-                      event? <br />
+                      event?
                       <FormControls>
                         <Button
-                          onClick={() => onOverrideWithEvent(eventInfo.event)}
-                        >
+                          onClick={() => {
+                            onOverrideWithEvent(eventInfo.event)
+                            close()
+                          }}>
                           Yes
                         </Button>
                       </FormControls>
                     </>
-                  }
-                >
+                  )}>
                   Use This Event
                 </DialogButton>
               </TableCell>
@@ -144,32 +149,55 @@ const ExistingEvents = ({
             </TableCell>
           </TableRow>
         )}
-        {isTooMany && (
-          <TableRow>
-            <TableCell colSpan={3}>
-              <Button onClick={() => setIsAllVisible(true)} color="secondary">
-                Show {events.length - LIMIT} more events
-              </Button>
-            </TableCell>
-          </TableRow>
-        )}
+
+        <TableRow>
+          <TableCell colSpan={4}>
+            <FormControls>
+              {isTooMany && (
+                <Button onClick={() => setIsAllVisible(true)} color="secondary">
+                  Show {events.length - LIMIT} more events
+                </Button>
+              )}
+              <DialogButton
+                icon={<DeleteIcon />}
+                color="secondary"
+                dialog={({ close }) => (
+                  <>
+                    Are you sure you want to delete all events?
+                    <FormControls>
+                      <Button
+                        onClick={() => {
+                          onDeleteAll()
+                          close()
+                        }}>
+                        Yes
+                      </Button>
+                    </FormControls>
+                  </>
+                )}>
+                Delete All Events
+              </DialogButton>
+            </FormControls>
+          </TableCell>
+        </TableRow>
       </TableBody>
     </Table>
-  );
-};
+  )
+}
 
 const CreateEventForm = () => {
-  const [createdEvent, setCreatedEvent] = useState<null | Event>(null);
-  const [data] = useMouthy();
-  const [, storeEvent] = useEvents();
+  const [createdEvent, setCreatedEvent] = useState<null | Event>(null)
+  const [data] = useMouthy()
+  const [, storeEvent] = useEvents()
 
   const onEventCreate = async (event: Partial<Event>) => {
-    console.debug("onEventCreate", event);
-    setCreatedEvent(event as Event);
+    console.debug('onEventCreate', event)
+    setCreatedEvent(event as Event)
 
+    // TODO: handle loading old events that had a poster - this throws an error
     const posterDataUrl = event.posterurl
       ? await getFileAsDataUrl(event.posterurl)
-      : null;
+      : null
 
     sendMessage(ContentMessageType.NewEventData, {
       eventData: {
@@ -178,36 +206,41 @@ const CreateEventForm = () => {
           ? { dataUrl: posterDataUrl, fileName: event.posterurl.name }
           : null,
       },
-    });
+    })
 
-    storeEvent(event as Event);
-  };
+    storeEvent({
+      ...event,
+      // TODO: store posters? maybe most recent only?
+      posterurl: null,
+    } as Event)
+  }
 
   useEffect(() => {
-    sendMessage(ContentMessageType.PageLoaded, { data });
-  }, []);
+    sendMessage(ContentMessageType.PageLoaded, { data })
+  }, [])
 
   const [formFields, setFormFields] = useState<null | Partial<Event>>({
     ...eventFields.reduce((newFormFields, fieldConfig) => {
       return {
         ...newFormFields,
         [fieldConfig.name]: fieldConfig.default,
-      };
+      }
     }, {}),
-  });
+  })
 
   return (
     <>
       <Heading variant="h3">Saved Events</Heading>
       <ExistingEvents setFormFields={setFormFields} />
       <Heading variant="h3">New Event</Heading>
-      <Button
-        onClick={() => {
-          setFormFields(overrideFields);
-        }}
-      >
-        FORCE TEST DATA
-      </Button>
+      {location.href.includes('test') && (
+        <Button
+          onClick={() => {
+            setFormFields(overrideFields)
+          }}>
+          FORCE TEST DATA
+        </Button>
+      )}
       <GenericEditor
         fields={eventFields}
         formFields={formFields}
@@ -215,23 +248,30 @@ const CreateEventForm = () => {
         onDone={onEventCreate}
         isAccordion
         scrollDisabled
+        itemTypeSingular="Event"
       />
       {createdEvent && (
         <SuccessMessage>
-          Your event "{createdEvent.name}" has been loaded into the extension
-          and is ready for importing into other websites.
+          Your event "{createdEvent.name}" is now stored locally in your
+          browser.
+          <br />
+          <br />
+          It has been loaded into the extension (if installed).
+          <br />
+          <br />
+          You can now click the buttons below to start prefilling.
         </SuccessMessage>
       )}
     </>
-  );
-};
+  )
+}
 
 const Events = () => {
   return (
     <ErrorBoundary>
       <CreateEventForm />
     </ErrorBoundary>
-  );
-};
+  )
+}
 
-export default Events;
+export default Events

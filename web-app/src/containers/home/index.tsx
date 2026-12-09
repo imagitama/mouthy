@@ -11,6 +11,10 @@ import Events from './components/events'
 import Backup from './components/backup'
 import Import from './components/import'
 import diagramUrl from './assets/diagram.png'
+import useScrolling from '@/hooks/useScrolling'
+import { useCallback, useRef, useState } from 'react'
+import Button from '@/components/button'
+import { scrollToElement } from '@/utils'
 
 const Root = styled.div``
 const Section = styled.section`
@@ -48,7 +52,45 @@ const Gap = styled.div`
   margin-top: 1rem;
 `
 
+const ScrollToEventsButton = styled(Button)`
+  position: fixed;
+  bottom: 0.25rem;
+  left: 50%;
+  transform: translateX(-25%);
+  z-index: 999;
+`
+
+const ScrollToEvents = ({
+  onClickScrollToEvents,
+}: {
+  onClickScrollToEvents: () => void
+}) => {
+  const [isVisible, setIsVisible] = useState(true)
+  const onScroll = useCallback(
+    (amount: number) => setIsVisible(amount < 50),
+    []
+  )
+  useScrolling(onScroll)
+
+  if (!isVisible) return null
+
+  return (
+    <ScrollToEventsButton
+      onClick={onClickScrollToEvents}
+      color="secondary"
+      size="large"
+      hollow={false}>
+      Scroll To Events
+    </ScrollToEventsButton>
+  )
+}
+
 const Home = () => {
+  const eventsRef = useRef<null | HTMLDivElement>(null)
+  const onClickScrollToEvents = () => {
+    if (!eventsRef.current) return
+    scrollToElement(eventsRef.current)
+  }
   return (
     <Root>
       <Section>
@@ -61,8 +103,8 @@ const Home = () => {
             <SubTitle variant="h2">
               {DEFAULT_PAGE_DESC}
               <Gap />
-              No sign-up. No login. No AI or vibe-coding. All in your browser
-              using an extension.
+              No AI/vibe-coding. No sign-up. No login. All in your browser using
+              an extension.
             </SubTitle>
           </div>
           <BodyText style={{ textAlign: 'center', fontSize: '75%' }}>
@@ -73,7 +115,16 @@ const Home = () => {
       </Section>
       <Section>
         <Content>
-          <img src={diagramUrl} width="100%" alt="Diagram" />
+          <Heading variant="h2">How it works</Heading>
+          <ol>
+            <li>Install the extension in your browsers</li>
+            <li>Fill out the event form</li>
+            <li>Save the event (sends it to the extension)</li>
+            <li>
+              Open a new tab for each website and the extension will try and
+              pre-fill the fields
+            </li>
+          </ol>
         </Content>
       </Section>
       <Section>
@@ -81,7 +132,7 @@ const Home = () => {
           <Heading variant="h2">1. Install extension</Heading>
           <BodyText>
             You must install a Chrome/Firefox extension to take your event from
-            this website and import it into Lippy/Timeline/etc.
+            this website and pre-fill it into others.
           </BodyText>
         </Content>
         <ErrorBoundary>
@@ -92,16 +143,19 @@ const Home = () => {
         <Content>
           <Heading variant="h2">2. Define clubs</Heading>
           <BodyText>
-            Paste the URL of the clubs you want to import into. The website uses
-            the URL for opening a new tab for you.
+            Paste the URL of the clubs you want to pre-fill with. The website
+            uses the URL for opening a new tab for you.
           </BodyText>
           <Clubs />
         </Content>
       </Section>
       <Section>
-        <Content>
+        <Content ref={eventsRef}>
           <Heading variant="h2">3. Create event</Heading>
-          <BodyText>Use this form to create your event.</BodyText>
+          <BodyText>
+            Use this form to create your event. All stored in your browser (you
+            can export it at the bottom of this page).
+          </BodyText>
           <ErrorBoundary>
             <Events />
           </ErrorBoundary>
@@ -112,7 +166,8 @@ const Home = () => {
           <Heading variant="h2">4. Import events</Heading>
           <BodyText>
             Once you have created an event using the above form, use one of
-            these buttons to import into Lippy/Timeline/etc.
+            these buttons to open a new tab in each website and a pop-up should
+            appear asking if you want to pre-fill.
           </BodyText>
           <ErrorBoundary>
             <Import />
@@ -157,6 +212,7 @@ const Home = () => {
           </ErrorBoundary>
         </Content>
       </Section>
+      <ScrollToEvents onClickScrollToEvents={onClickScrollToEvents} />
     </Root>
   )
 }

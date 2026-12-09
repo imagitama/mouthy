@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import styled from '@emotion/styled'
 
 import { CreateButton, DeleteButton } from '@/components/button'
 import Table, {
@@ -12,6 +13,10 @@ import useMouthy, { StoredIntegrationData } from '@/hooks/useMouthy'
 import ErrorBoundary from '@/components/error-boundary'
 import NoResultsMessage from '@/components/no-results-message'
 import integrations, { Integration } from '@/integrations'
+
+const StyledHeading = styled(Heading)`
+  margin: 0.5rem 0 !important;
+`
 
 const ClubForm = ({ integration }: { integration: Integration }) => {
   const [data, store] = useMouthy()
@@ -46,7 +51,13 @@ const ClubForm = ({ integration }: { integration: Integration }) => {
     })
   }
 
-  const onClickDelete = (data: any) => {}
+  const onClickDelete = (item: StoredIntegrationData) =>
+    store({
+      ...data,
+      integrations: data.integrations.filter(
+        (integ) => integ.rawValue.url !== item.rawValue.url
+      ),
+    })
 
   const matchingClubId = integration.getClubId(url)
   const isValid =
@@ -59,7 +70,7 @@ const ClubForm = ({ integration }: { integration: Integration }) => {
 
   return (
     <ErrorBoundary>
-      <Heading variant="h3">{integration.label}</Heading>
+      <StyledHeading variant="h3">{integration.label}</StyledHeading>
       <Table size="small" noMinWidth>
         <TableBody>
           {existingItems.length ? (
@@ -75,7 +86,10 @@ const ClubForm = ({ integration }: { integration: Integration }) => {
                 </TableCell>
                 <TableCell width="15%"></TableCell>
                 <TableCell width="15%">
-                  <DeleteButton onClick={() => onClickDelete(item)} />
+                  <DeleteButton
+                    onClick={() => onClickDelete(item)}
+                    size="small"
+                  />
                 </TableCell>
               </TableRow>
             ))

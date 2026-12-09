@@ -1,27 +1,27 @@
-import { EventFields } from "@/modules/events";
-import useStorage from "./useStorage";
+import { EventFields } from '@/modules/events'
+import useStorage from './useStorage'
 
-const STORAGE_KEY = "events";
+const STORAGE_KEY = 'events'
 
 const defaultVal = {
   events: [],
-};
+}
 
 export interface EventInfo {
-  event: EventFields;
-  createdat: string; // iso
+  event: EventFields
+  createdat: string // iso
 }
 
 const useEvents = (): [
   EventInfo[],
   (event: EventFields) => void,
   (index: number) => void,
-  () => void,
+  () => void
 ] => {
   const [data, storeData] = useStorage<{ events: EventInfo[] }>(
     STORAGE_KEY,
-    defaultVal,
-  );
+    defaultVal
+  )
 
   const addEvent = (event: EventFields) =>
     storeData({
@@ -29,15 +29,20 @@ const useEvents = (): [
         createdat: new Date().toISOString(),
         event,
       }),
-    });
+    })
   const removeEventByIndex = (index: number) =>
     storeData({
       events: data.events.filter((_, i) => i !== index),
-    });
+    })
 
-  const clearAll = () => storeData(defaultVal);
+  const clearAll = () => storeData(defaultVal)
 
-  return [data.events, addEvent, removeEventByIndex, clearAll];
-};
+  const eventsToReturn = [...data.events]
+  eventsToReturn.sort((eventA, eventB) =>
+    eventB.createdat.localeCompare(eventA.createdat)
+  )
 
-export default useEvents;
+  return [eventsToReturn, addEvent, removeEventByIndex, clearAll]
+}
+
+export default useEvents

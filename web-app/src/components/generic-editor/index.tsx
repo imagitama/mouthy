@@ -1,111 +1,111 @@
-import React, { useState, useEffect, useRef, Suspense } from "react";
-import SaveIcon from "@mui/icons-material/Save";
-import AddIcon from "@mui/icons-material/Add";
+import React, { useState, useEffect, useRef, Suspense } from 'react'
+import SaveIcon from '@mui/icons-material/Save'
+import AddIcon from '@mui/icons-material/Add'
 
-import { EditableField } from "@/editable-fields";
-import { fieldTypes } from "@/generic-forms";
-import { trackAction } from "@/analytics";
-import { capitalize, scrollToElement, scrollToTop } from "@/utils";
-import { handleError } from "@/error-handling";
-import { ValidationIssue, getValidationIssues } from "@/validation";
+import { EditableField } from '@/editable-fields'
+import { fieldTypes } from '@/generic-forms'
+import { trackAction } from '@/analytics'
+import { capitalize, scrollToElement, scrollToTop } from '@/utils'
+import { handleError } from '@/error-handling'
+import { ValidationIssue, getValidationIssues } from '@/validation'
 
 // import useDataStoreItem from '@/hooks/useDataStoreItem'
 // import useDataStoreEditOrCreate from '@/hooks/useDataStoreEditOrCreate'
 
-import Button from "@/components/button";
-import LoadingIndicator from "@/components/loading-indicator";
-import ErrorMessage from "@/components/error-message";
-import SuccessMessage from "@/components/success-message";
-import Tabs from "@/components/tabs";
-import UrlInput from "@/components/url-input";
-import ValidationIssuesMessage from "@/components/validation-issues-message";
-import FormControls from "@/components/form-controls";
+import Button from '@/components/button'
+import LoadingIndicator from '@/components/loading-indicator'
+// import ErrorMessage from "@/components/error-message";
+// import SuccessMessage from "@/components/success-message";
+import Tabs from '@/components/tabs'
+import UrlInput from '@/components/url-input'
+import ValidationIssuesMessage from '@/components/validation-issues-message'
+import FormControls from '@/components/form-controls'
 
-import Field from "./components/field";
-import CheckboxInput from "./components/checkbox-input";
-import TextInput from "./components/text-input";
-import TextMarkdownInput from "./components/text-markdown-input";
-import MultichoiceInput from "./components/multichoice-input";
-import SinglechoiceInput from "./components/singlechoice-input";
-import ImageUploadInput from "./components/image-upload-input";
-import SearchableInput from "./components/searchable-input";
-import CustomInput from "./components/custom-input";
-import TagsInput from "./components/tags-input";
-import DropdownInput from "./components/dropdown-input";
-import ItemInput from "./components/item-input";
-import DateInput from "./components/date-input";
-import DateRangeInput from "./components/date-range-input";
-import JsonInput from "./components/json-input";
-import { GenericInput } from "./types";
-import IntInput from "./components/int-input";
-import FloatInput from "./components/float-input";
-import ColorInput from "./components/color-input";
-import useStorage from "@/hooks/useStorage";
+import Field from './components/field'
+import CheckboxInput from './components/checkbox-input'
+import TextInput from './components/text-input'
+import TextMarkdownInput from './components/text-markdown-input'
+import MultichoiceInput from './components/multichoice-input'
+import SinglechoiceInput from './components/singlechoice-input'
+import ImageUploadInput from './components/image-upload-input'
+import SearchableInput from './components/searchable-input'
+import CustomInput from './components/custom-input'
+import TagsInput from './components/tags-input'
+import DropdownInput from './components/dropdown-input'
+import ItemInput from './components/item-input'
+import DateInput from './components/date-input'
+import DateRangeInput from './components/date-range-input'
+import JsonInput from './components/json-input'
+import { GenericInput } from './types'
+import IntInput from './components/int-input'
+import FloatInput from './components/float-input'
+import ColorInput from './components/color-input'
+import useStorage from '@/hooks/useStorage'
 
 function getInputForFieldType<TRecord extends Record<string, any>>(
-  type: keyof typeof fieldTypes,
+  type: keyof typeof fieldTypes
 ): GenericInput<any, TRecord> {
   switch (type) {
     case fieldTypes.text:
       // @ts-ignore
-      return TextInput;
+      return TextInput
     case fieldTypes.textMarkdown:
       // @ts-ignore
-      return TextMarkdownInput;
+      return TextMarkdownInput
     case fieldTypes.checkbox:
       // @ts-ignore
-      return CheckboxInput;
+      return CheckboxInput
     case fieldTypes.multichoice:
       // @ts-ignore
-      return MultichoiceInput;
+      return MultichoiceInput
     case fieldTypes.imageUpload:
       // @ts-ignore
-      return ImageUploadInput;
+      return ImageUploadInput
     case fieldTypes.searchable:
       // @ts-ignore
-      return SearchableInput;
+      return SearchableInput
     case fieldTypes.singlechoice:
       // @ts-ignore
-      return SinglechoiceInput;
+      return SinglechoiceInput
     case fieldTypes.date:
-      return DateInput;
+      return DateInput
     case fieldTypes.dateRange:
       // @ts-ignore
-      return DateRangeInput;
+      return DateRangeInput
     case fieldTypes.custom:
       // @ts-ignore
-      return CustomInput;
+      return CustomInput
     case fieldTypes.tags:
       // @ts-ignore
-      return TagsInput;
+      return TagsInput
     case fieldTypes.dropdown:
       // @ts-ignore
-      return DropdownInput;
+      return DropdownInput
     case fieldTypes.item:
       // @ts-ignore
-      return ItemInput;
+      return ItemInput
     case fieldTypes.url:
-      return UrlInput;
+      return UrlInput
     case fieldTypes.json:
-      return JsonInput as unknown as GenericInput<any, TRecord>;
+      return JsonInput as unknown as GenericInput<any, TRecord>
     case fieldTypes.int:
-      return IntInput;
+      return IntInput
     case fieldTypes.float:
-      return FloatInput;
+      return FloatInput
     case fieldTypes.color:
-      return ColorInput as unknown as GenericInput<any, TRecord>;
+      return ColorInput as unknown as GenericInput<any, TRecord>
     default:
-      throw new Error(`Invalid field type "${type}"`);
+      throw new Error(`Invalid field type "${type}"`)
   }
 }
 
 const getHiddenFieldsForDb = (fields: EditableField<any>[]) => {
   const hiddenFields = fields.filter(
-    ({ type, default: defaultVal }) => type === fieldTypes.hidden && defaultVal,
-  );
+    ({ type, default: defaultVal }) => type === fieldTypes.hidden && defaultVal
+  )
 
   if (!hiddenFields.length) {
-    return {};
+    return {}
   }
 
   return hiddenFields.reduce(
@@ -113,20 +113,20 @@ const getHiddenFieldsForDb = (fields: EditableField<any>[]) => {
       ...newObj,
       [fieldData.name]: fieldData.default,
     }),
-    {},
-  );
-};
+    {}
+  )
+}
 
 const GenericEditor = <TRecord extends Record<string, any>>({
   fields,
   collectionName,
-  viewName = "",
+  viewName = '',
   id = null,
-  analyticsCategory = "",
-  saveBtnAction = "Click save button",
-  cancelBtnAction = "Click cancel button",
-  successUrl = "",
-  cancelUrl = "",
+  analyticsCategory = '',
+  saveBtnAction = 'Click save button',
+  cancelBtnAction = 'Click cancel button',
+  successUrl = '',
+  cancelUrl = '',
   extraFormData = {},
   getSuccessUrl,
   showControls = true,
@@ -139,7 +139,7 @@ const GenericEditor = <TRecord extends Record<string, any>>({
   startExpanded = false,
   startExpandedKey,
   onDone,
-  itemTypeSingular = "",
+  itemTypeSingular = '',
   showTopSaveBtn = false,
   scrollToTopOfEditor = false,
   scrollDisabled = false,
@@ -152,39 +152,39 @@ const GenericEditor = <TRecord extends Record<string, any>>({
   formFields,
   setFormFields,
 }: {
-  fields: EditableField<any>[];
-  collectionName?: string;
-  viewName?: string;
-  id?: string | null;
-  analyticsCategory?: string;
-  saveBtnAction?: string;
-  cancelBtnAction?: string;
-  successUrl?: string;
-  cancelUrl?: string;
-  extraFormData?: Object;
-  getSuccessUrl?: (newId: string | null) => string;
-  overrideFields?: Partial<TRecord> | null;
-  overrideSomeFields?: Partial<TRecord> | null;
-  onFieldChanged?: (fieldName: string, newValue: any) => void;
-  onFieldsChanged?: (fields: Partial<TRecord>) => void;
-  showControls?: boolean;
+  fields: EditableField<any>[]
+  collectionName?: string
+  viewName?: string
+  id?: string | null
+  analyticsCategory?: string
+  saveBtnAction?: string
+  cancelBtnAction?: string
+  successUrl?: string
+  cancelUrl?: string
+  extraFormData?: Object
+  getSuccessUrl?: (newId: string | null) => string
+  overrideFields?: Partial<TRecord> | null
+  overrideSomeFields?: Partial<TRecord> | null
+  onFieldChanged?: (fieldName: string, newValue: any) => void
+  onFieldsChanged?: (fields: Partial<TRecord>) => void
+  showControls?: boolean
   // asset editor
-  isAccordion?: boolean;
-  startExpanded?: boolean;
-  startExpandedKey?: string; // to persist
-  onDone?: (fields: Partial<TRecord>) => void;
-  itemTypeSingular?: string;
-  showTopSaveBtn?: boolean;
-  scrollToTopOfEditor?: boolean;
-  scrollDisabled?: boolean;
-  onAttemptSave?: () => void;
-  size?: "small";
-  idField?: keyof TRecord;
-  successMessage?: React.ReactNode;
-  getErrorMessage?: (code: string) => string;
+  isAccordion?: boolean
+  startExpanded?: boolean
+  startExpandedKey?: string // to persist
+  onDone?: (fields: Partial<TRecord>) => void
+  itemTypeSingular?: string
+  showTopSaveBtn?: boolean
+  scrollToTopOfEditor?: boolean
+  scrollDisabled?: boolean
+  onAttemptSave?: () => void
+  size?: 'small'
+  idField?: keyof TRecord
+  successMessage?: React.ReactNode
+  getErrorMessage?: (code: string) => string
   // new
-  formFields?: any;
-  setFormFields?: any;
+  formFields?: any
+  setFormFields?: any
 }) => {
   // const [isLoading, lastErrorCode, rawRecord] = useDataStoreItem<TRecord>(
   //   viewName || collectionName!,
@@ -198,12 +198,12 @@ const GenericEditor = <TRecord extends Record<string, any>>({
   //   useDataStoreEditOrCreate<TRecord>(collectionName!, id || false, {
   //     idField: idField as string,
   //   })
-  const rawRecord = null;
+  const rawRecord = null
 
-  const onSaveCallbacks = useRef<((record: TRecord) => void)[]>([]);
+  const onSaveCallbacks = useRef<((record: TRecord) => void)[]>([])
 
   const addOnSaveCallback = (callback: (record: TRecord) => void) =>
-    onSaveCallbacks.current.push(callback);
+    onSaveCallbacks.current.push(callback)
 
   // const [formFields, setFormFields] = useState<null | Partial<TRecord>>(
   //   overrideFields
@@ -219,15 +219,15 @@ const GenericEditor = <TRecord extends Record<string, any>>({
   //       },
   // );
   const [validationIssues, setValidationIssues] = useState<ValidationIssue[]>(
-    [],
-  );
-  const rootElementRef = useRef<HTMLDivElement>(null);
+    []
+  )
+  const rootElementRef = useRef<HTMLDivElement>(null)
   const [storedIsStartingExpanded, setStoredIsStartingExpanded] = useStorage<
     boolean | null
-  >(startExpandedKey ? `generic-editor-expanded_${startExpandedKey}` : false);
+  >(startExpandedKey ? `generic-editor-expanded_${startExpandedKey}` : false)
 
   const [fieldsExpansionState, setFieldsExpansionState] = useState<{
-    [fieldName: string]: boolean;
+    [fieldName: string]: boolean
   }>(
     fields.reduce(
       (finalState, { name }) => ({
@@ -235,45 +235,45 @@ const GenericEditor = <TRecord extends Record<string, any>>({
         [name]:
           storedIsStartingExpanded !== null ? storedIsStartingExpanded : true,
       }),
-      {},
-    ),
-  );
+      {}
+    )
+  )
 
   const expandAllFields = () => {
     setFieldsExpansionState((currentVals) => {
-      const newVal = { ...currentVals };
+      const newVal = { ...currentVals }
       for (const fieldName in currentVals) {
-        newVal[fieldName] = true;
+        newVal[fieldName] = true
       }
-      return newVal;
-    });
-    setStoredIsStartingExpanded(true);
-  };
+      return newVal
+    })
+    setStoredIsStartingExpanded(true)
+  }
 
   const collapseAllFields = () => {
     setFieldsExpansionState((currentVals) => {
-      const newVal = { ...currentVals };
+      const newVal = { ...currentVals }
       for (const fieldName in currentVals) {
-        newVal[fieldName] = false;
+        newVal[fieldName] = false
       }
-      return newVal;
-    });
-    setStoredIsStartingExpanded(false);
-  };
+      return newVal
+    })
+    setStoredIsStartingExpanded(false)
+  }
 
   const updateFieldExpanded = (fieldName: string, isExpanded: boolean) =>
     setFieldsExpansionState((currentVals) => ({
       ...currentVals,
       [fieldName]: isExpanded,
-    }));
+    }))
 
   const isAllExpanded = Object.values(fieldsExpansionState).every(
-    (item) => item === true,
-  );
+    (item) => item === true
+  )
 
   useEffect(() => {
     if (!rawRecord) {
-      return;
+      return
     }
 
     const newFields = fields.reduce((newFormFields, fieldConfig) => {
@@ -287,42 +287,42 @@ const GenericEditor = <TRecord extends Record<string, any>>({
               ? fieldConfig.overrideValue
               : rawRecord[fieldConfig.name as string]
             : fieldConfig.default,
-      };
-    }, {} as TRecord);
+      }
+    }, {} as TRecord)
 
-    setFormFields(newFields);
+    setFormFields(newFields)
 
     if (onFieldsChanged) {
-      onFieldsChanged(newFields);
+      onFieldsChanged(newFields)
     }
-  }, [rawRecord === null]);
+  }, [rawRecord === null])
 
   const onFieldChange = (
     name: string,
-    newVal: string | boolean | number | null,
+    newVal: string | boolean | number | null
   ) => {
     // console.debug(`onFieldChange`, name, newVal)
 
     if (onFieldChanged) {
-      onFieldChanged(name, newVal);
+      onFieldChanged(name, newVal)
     }
 
     if (!formFields) {
-      console.debug("no form fields!");
-      return;
+      console.debug('no form fields!')
+      return
     }
 
     const newFields = {
       ...formFields,
       [name]: newVal,
-    };
+    }
 
-    setFormFields(newFields);
+    setFormFields(newFields)
 
     if (onFieldsChanged) {
-      onFieldsChanged(newFields);
+      onFieldsChanged(newFields)
     }
-  };
+  }
 
   // TODO: better name as similar to onFieldsChanged
   const onFieldsChange = (updates: TRecord) => {
@@ -330,53 +330,53 @@ const GenericEditor = <TRecord extends Record<string, any>>({
     const newFields = {
       ...formFields,
       ...updates,
-    };
+    }
 
-    setFormFields(newFields);
+    setFormFields(newFields)
 
     if (onFieldsChanged) {
-      onFieldsChanged(newFields);
+      onFieldsChanged(newFields)
     }
-  };
+  }
 
-  const onCreate = (record: TRecord) => {};
+  const onCreate = (record: TRecord) => {}
 
   const onSaveBtnClick = async () => {
     try {
-      console.debug("on click save button");
+      console.debug('on click save button')
 
       if (analyticsCategory) {
-        trackAction(analyticsCategory, saveBtnAction, id);
+        trackAction(analyticsCategory, saveBtnAction, id)
       }
 
       if (!formFields) {
-        console.warn("stopping save/create - no form fields");
-        return;
+        console.warn('stopping save/create - no form fields')
+        return
       }
 
       if (scrollDisabled !== true) {
         if (scrollToTopOfEditor) {
-          scrollToElement(rootElementRef.current!);
+          scrollToElement(rootElementRef.current!)
         } else {
-          scrollToTop();
+          scrollToTop()
         }
       }
 
       if (onAttemptSave) {
-        onAttemptSave();
+        onAttemptSave()
       }
 
-      const newValidationIssues = getValidationIssues(formFields, fields);
+      const newValidationIssues = getValidationIssues(formFields, fields)
 
       if (newValidationIssues.length) {
         console.warn(
           `stopping save/create - validation issues:`,
-          newValidationIssues,
-        );
-        setValidationIssues(newValidationIssues);
-        return;
+          newValidationIssues
+        )
+        setValidationIssues(newValidationIssues)
+        return
       } else {
-        setValidationIssues([]);
+        setValidationIssues([])
       }
 
       // console.debug(`performing save...`)
@@ -401,32 +401,32 @@ const GenericEditor = <TRecord extends Record<string, any>>({
       const result: Partial<TRecord> = {
         ...formFields,
         ...getHiddenFieldsForDb(fields),
-      };
+      }
 
       if (onDone) {
-        onDone(result);
+        onDone(result)
       }
     } catch (err) {
-      console.error(`Failed to save ${id} to ${collectionName}`, err);
-      handleError(err);
+      console.error(`Failed to save ${id} to ${collectionName}`, err)
+      handleError(err)
     }
-  };
+  }
 
   if (!formFields) {
-    return <LoadingIndicator message={"Waiting for fields..."} />;
+    return <LoadingIndicator message={'Waiting for fields...'} />
   }
 
   const fieldsBySection =
     fields[0].section !== undefined
       ? fields.reduce<{
-          [sectionName: string]: EditableField<any>[];
+          [sectionName: string]: EditableField<any>[]
         }>((newFieldsBySection, field) => {
           if (!field.section) {
             throw new Error(
               `Sections enabled but field ${
                 field.name as string
-              } does not have a section`,
-            );
+              } does not have a section`
+            )
           }
 
           return {
@@ -435,12 +435,12 @@ const GenericEditor = <TRecord extends Record<string, any>>({
               field.section in newFieldsBySection
                 ? newFieldsBySection[field.section].concat([field])
                 : [field],
-          };
+          }
         }, {})
-      : undefined;
+      : undefined
 
   const mapEditableFieldToFieldOutput = (editableField: EditableField<any>) => {
-    const Input = getInputForFieldType(editableField.type);
+    const Input = getInputForFieldType(editableField.type)
 
     // console.debug(`GenericEditor.render`, {
     //   startExpanded,
@@ -451,8 +451,7 @@ const GenericEditor = <TRecord extends Record<string, any>>({
     return (
       <Suspense
         key={editableField.name as string}
-        fallback={<LoadingIndicator message="Loading field..." />}
-      >
+        fallback={<LoadingIndicator message="Loading field..." />}>
         <Field
           key={editableField.name as string}
           editableField={editableField}
@@ -463,8 +462,7 @@ const GenericEditor = <TRecord extends Record<string, any>>({
           isExpanded={
             fieldsExpansionState[editableField.name as string] !== false
           }
-          size={size}
-        >
+          size={size}>
           <Input
             editableField={editableField}
             value={formFields[editableField.name as string]}
@@ -483,8 +481,8 @@ const GenericEditor = <TRecord extends Record<string, any>>({
           />
         </Field>
       </Suspense>
-    );
-  };
+    )
+  }
 
   const controls =
     showControls !== true && (onFieldChanged || onFieldsChanged) ? null : (
@@ -492,18 +490,16 @@ const GenericEditor = <TRecord extends Record<string, any>>({
         <Button
           onClick={onSaveBtnClick}
           icon={id ? <SaveIcon /> : <AddIcon />}
-          size="large"
-        >
-          {id ? "Save" : "Create"} {itemTypeSingular}
+          size="large">
+          {id ? 'Save' : 'Add'} {itemTypeSingular}
         </Button>
         {isAccordion && (
           <Button
             color="secondary"
             hollow
             size="large"
-            onClick={isAllExpanded ? collapseAllFields : expandAllFields}
-          >
-            {isAllExpanded ? "Collapse" : "Expand"} All
+            onClick={isAllExpanded ? collapseAllFields : expandAllFields}>
+            {isAllExpanded ? 'Collapse' : 'Expand'} All
           </Button>
         )}
         {cancelUrl && (
@@ -513,14 +509,13 @@ const GenericEditor = <TRecord extends Record<string, any>>({
             hollow={false}
             size="large"
             onClick={() => {
-              trackAction(analyticsCategory, cancelBtnAction, id);
-            }}
-          >
+              trackAction(analyticsCategory, cancelBtnAction, id)
+            }}>
             Cancel
           </Button>
         )}
       </FormControls>
-    );
+    )
 
   return (
     <div ref={rootElementRef}>
@@ -589,19 +584,19 @@ const GenericEditor = <TRecord extends Record<string, any>>({
                   {fields
                     .filter(({ type }) => type !== fieldTypes.hidden)
                     .filter(({ isEditable }) =>
-                      id ? (isEditable !== false ? true : false) : true,
+                      id ? (isEditable !== false ? true : false) : true
                     )
                     .map(mapEditableFieldToFieldOutput)}
                 </div>
               ),
-            }),
+            })
           )}
         />
       ) : (
         fields
           .filter(({ type }) => type !== fieldTypes.hidden)
           .filter(({ isEditable }) =>
-            id ? (isEditable !== false ? true : false) : true,
+            id ? (isEditable !== false ? true : false) : true
           )
           .map(mapEditableFieldToFieldOutput)
       )}
@@ -615,7 +610,7 @@ const GenericEditor = <TRecord extends Record<string, any>>({
         />
       ) : null}
     </div>
-  );
-};
+  )
+}
 
-export default GenericEditor;
+export default GenericEditor
