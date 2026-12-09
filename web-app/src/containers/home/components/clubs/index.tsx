@@ -102,7 +102,11 @@ const ClubForm = ({ integration }: { integration: Integration }) => {
           )}
           <TableRow>
             <TableCell width="70%">
-              <UrlInput onChange={setUrl} fullWidth />
+              <UrlInput
+                onChange={setUrl}
+                fullWidth
+                placeholder={`eg. ${integration.exampleUrl}`}
+              />
             </TableCell>
             <TableCell width="15%"></TableCell>
             <TableCell width="15%">
