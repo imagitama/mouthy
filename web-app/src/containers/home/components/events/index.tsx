@@ -78,7 +78,7 @@ const ExistingEvents = ({
   }
 
   return (
-    <Table>
+    <Table size="small">
       {events.length ? (
         <TableHead>
           <TableRow>
