@@ -1,7 +1,6 @@
 import styled from '@emotion/styled'
 
 import CheckIcon from '@mui/icons-material/Check'
-import DownloadIcon from '@mui/icons-material/Download'
 
 import { BrowserFamily, getBrowserFamily } from '@/utils/browsers'
 
@@ -10,7 +9,9 @@ import ErrorMessage from '@/components/error-message'
 import { colorPalette } from '@/config'
 import ErrorBoundary from '@/components/error-boundary'
 import {
+  CHROME_BETA_EXTENSION_URL,
   CHROME_EXTENSION_URL,
+  FIREFOX_BETA_EXTENSION_URL,
   FIREFOX_EXTENSION_URL,
   getIsVersionOutdated,
   getIsVersionVeryOutdated,
@@ -29,6 +30,7 @@ import Column from '@/components/column'
 import chromeLoadUnpackedUrl from './assets/chrome-load-unpacked.png'
 import firefoxLoadTemporaryUrl from './assets/firefox-load-temporary.png'
 import Centred from '@/components/centred'
+import DownloadExtensionButton from '@/components/download-extension-button'
 
 const InstalledVersion = styled.div``
 
@@ -115,6 +117,10 @@ const BetaForm = () => {
           <Columns padding>
             <Column padding>
               <Heading variant="h4">Chrome</Heading>
+              <DownloadExtensionButton
+                url={CHROME_BETA_EXTENSION_URL}
+                name="Chrome Beta"
+              />
               <ol>
                 <li>Download the beta ZIP and extract anywhere</li>
                 <li>
@@ -142,6 +148,10 @@ const BetaForm = () => {
             </Column>
             <Column padding>
               <Heading variant="h4">Firefox</Heading>
+              <DownloadExtensionButton
+                url={FIREFOX_BETA_EXTENSION_URL}
+                name="Firefox Beta"
+              />
               <ol>
                 <li>Download the beta ZIP and extract anywhere</li>
                 <li>
@@ -190,16 +200,13 @@ const Extension = () => {
     <ErrorBoundary>
       <Root>
         <Centred>
-          <Button
-            size="large"
-            icon={<DownloadIcon />}
+          <DownloadExtensionButton
             url={
               browserFamily === BrowserFamily.Firefox
                 ? FIREFOX_EXTENSION_URL
                 : CHROME_EXTENSION_URL
-            }>
-            Install {browserFamily} Extension
-          </Button>
+            }
+            name={browserFamily}></DownloadExtensionButton>
           <br />
           <br />
           Latest version: &nbsp; {LATEST_VERSION}
