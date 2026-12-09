@@ -1,3 +1,5 @@
+const DEFAULT_DURATION = 5_000
+
 let toastHost: HTMLElement | null = null
 let toastContainer: HTMLElement | null = null
 
@@ -95,5 +97,5 @@ export const showNotification = (
     toastElem.addEventListener('transitionend', () => toastElem.remove(), {
       once: true,
     })
-  }, duration || 10000)
+  }, duration || DEFAULT_DURATION)
 }

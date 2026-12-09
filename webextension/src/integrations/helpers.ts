@@ -1,7 +1,8 @@
-import { EventData, StoredData } from '../types'
+import { EventData, PerformanceFields, StoredData } from '../types'
 
-const DEFAULT_TIMEOUT = 10_000
+const DEFAULT_TIMEOUT = 5_000
 
+// TODO: promisify for consistency/future-proofing
 export const findElemWithText = <TElem>(
   selector: string,
   text: string,
@@ -10,15 +11,27 @@ export const findElemWithText = <TElem>(
     b.textContent?.replace(/\s+/g, ' ').includes(text),
   ) as TElem | undefined
 
+// TODO: promisify for consistency/future-proofing
 export const findElem = <TElem>(selector: string): TElem | null =>
   document.querySelector(selector) as TElem
 
+// TODO: promisify for consistency/future-proofing
 export const findElemOrThrow = <TElem>(selector: string): TElem => {
   const elem = findElem<TElem>(selector)
   if (!elem) throw new Error(`Cannot find element with selector ${selector}`)
   return elem
 }
 
+export const findChildOrThrow = <TElem>(
+  elem: HTMLElement,
+  selector: string,
+): Promise<TElem | null> => {
+  const child = elem.querySelector(selector)
+  if (!child) throw new Error(`Cannot find child with selector ${selector}`)
+  return Promise.resolve(child as TElem)
+}
+
+// TODO: promisify for consistency/future-proofing
 export const findElems = <TElem>(selector: string): TElem[] =>
   [...document.querySelectorAll(selector)] as TElem[]
 
@@ -260,13 +273,13 @@ export const getDataUrlAsDataTransfer = async (
 }
 
 export const setFileInputToDataUrl = async (
-  elem: HTMLInputElement,
+  selectorOrElem: string | HTMLInputElement,
   dataUrl: string,
   filename: string = 'poster.png',
 ) => {
   console.debug(
     `[WebExtension.integration] setFileInputToDataUrl`,
-    elem,
+    selectorOrElem,
     dataUrl.length,
     filename,
   )
@@ -281,6 +294,11 @@ export const setFileInputToDataUrl = async (
     { filename },
     { isFirefoxContentScript },
   )
+
+  const elem =
+    typeof selectorOrElem === 'string'
+      ? await waitForElem<HTMLInputElement>(selectorOrElem)
+      : selectorOrElem
 
   // firefox is stricter with files
   if (isFirefoxContentScript) {
@@ -321,4 +339,69 @@ export const getStoredData = async (): Promise<StoredData> => {
   console.debug(`[WebExtension.integration] Loaded stored data:`, storedData)
 
   return storedData
+}
+
+export const clearEventData = async (): Promise<void> => {
+  await browser.storage.local.set({ eventData: null })
+
+  console.debug(`[WebExtension.integration] Cleared event data`)
+}
+
+// 7:00pm
+export const getTimeWithTimezone = (iso: string, timezone: string): string => {
+  const date = new Date(iso)
+
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone,
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).formatToParts(date)
+
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? ''
+
+  return `${get('hour')}:${get('minute')}${get('dayPeriod').toLowerCase()}`
+}
+
+// GMT-8 America/Los Angeles
+export const getLabelForTimezone = (
+  timezone: string,
+  date: Date = new Date(),
+): string => {
+  // "longOffset" gives e.g. "GMT+08:00", "GMT-03:30", or "GMT" for UTC
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone,
+    timeZoneName: 'longOffset',
+  }).formatToParts(date)
+
+  const name = parts.find((p) => p.type === 'timeZoneName')?.value ?? 'GMT'
+  const match = name.match(/GMT([+-])(\d{2}):(\d{2})/)
+
+  let prefix = 'GMT'
+  if (match) {
+    const sign = match[1]
+    const h = parseInt(match[2], 10)
+    const m = parseInt(match[3], 10)
+    prefix = `GMT${sign}${h}${m ? ':' + String(m).padStart(2, '0') : ''}`
+  }
+
+  return `${prefix} ${timezone.replace(/_/g, ' ')}`
+}
+
+export const appendPerformances = async (
+  text: string,
+  perfs: PerformanceFields[],
+  timezone?: string,
+): Promise<string> => {
+  let newText = `${text}
+  
+${timezone ? getLabelForTimezone(timezone) : ''}`
+
+  for (const perf of perfs) {
+    newText += `
+${timezone ? `${getTimeWithTimezone(perf.startsat, timezone)}: ` : ''}${perf.name}${perf.genres?.length ? ` (${perf.genres.join(', ')})` : ''}`
+  }
+
+  return newText
 }

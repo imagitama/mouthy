@@ -66,6 +66,16 @@ export enum EventCategory {
   Other = 'other',
 }
 
+export interface EventSettings {
+  timezone: string | undefined
+  appendPerformancesToDescription: boolean | undefined
+}
+
+export const defaultEventSettings: EventSettings = {
+  timezone: undefined,
+  appendPerformancesToDescription: true,
+}
+
 // copied from lippy web-app
 export interface EventFields extends Record<string, unknown> {
   // clubid: string
@@ -86,4 +96,5 @@ export interface EventFields extends Record<string, unknown> {
   tags: string[]
   // new
   performances: PerformanceFields[]
+  settings: EventSettings | null
 }

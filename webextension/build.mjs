@@ -1,9 +1,23 @@
 import { build } from "esbuild";
-import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { createWriteStream } from 'node:fs'
+import { cp, mkdir, readdir, readFile, writeFile, rm } from "node:fs/promises";
 import path from 'path'
 import wrapPlugin from "./wrapPlugin.mjs";
+import dotenv from 'dotenv'
+import { ZipArchive } from 'archiver';
+import { pipeline } from 'stream/promises';
+
+dotenv.config()
+
+const isDev = process.env.NODE_ENV === 'development'
+const betaVersion = process.env.BETA_VERSION || null
+
+if (isDev) console.debug(`\n### DEVELOPMENT MODE ###\n`)
+if (betaVersion) console.debug(`### BETA VERSION: ${betaVersion} ###\n`)
 
 const PATH_INTEGRATIONS = 'src/integrations'
+
+await rm('dist', { recursive: true, force: true });
 
 await mkdir("dist", { recursive: true });
 
@@ -27,6 +41,16 @@ for (const dirName of integrationDirNames) {
   })
 }
 
+export async function createZip(outputPath, dir) {
+  const archive = new ZipArchive({ zlib: { level: 9 } });
+
+  archive.directory(dir, false); // false = contents at zip root - no wrapper folder
+  archive.finalize(); // don't await - pipeline consumes the stream
+
+  await pipeline(archive, createWriteStream(outputPath));
+  return archive.pointer(); // total bytes
+}
+
 const browserNames = ['chrome', 'firefox']
 
 for (const browserName of browserNames) {
@@ -34,11 +58,18 @@ for (const browserName of browserNames) {
 
   const browserManifest = JSON.parse(await readFile(`manifest.json.${browserName}`, 'utf8'))
 
+
   const manifest = JSON.parse(await readFile(path.join('dist', browserName, 'manifest.json'), 'utf8'))
+  const version = betaVersion ? `${manifest.version}.${betaVersion}` : manifest.version
   const newManifest = {
     ...manifest,
-    host_permissions: manifest.host_permissions.concat(extraHostPermissions),
-    content_scripts: manifest.content_scripts.concat(extraContentScripts),
+    name: `${manifest.name}${isDev ? ` DEV` : ''}${betaVersion ? ` BETA` : ''}`,
+    version,
+    host_permissions: manifest.host_permissions.concat(extraHostPermissions).concat(isDev ? ['http://localhost/*'] : []),
+    content_scripts: manifest.content_scripts.concat(extraContentScripts).map(scriptInfo => isDev && scriptInfo.matches.find(item => item.includes('mouthy.work')) ? ({
+      ...scriptInfo,
+      matches: ['http://localhost/*']
+    }) : scriptInfo),
     ...browserManifest
   }
   await writeFile(path.join('dist', browserName, 'manifest.json'), JSON.stringify(newManifest, null, '  '))
@@ -67,4 +98,8 @@ for (const browserName of browserNames) {
   });
 
   console.log(`Outputted to ${outDir}`)
+
+  const zipPath = path.join("dist", `mouthy-${version}_${browserName}.zip`)
+
+  await createZip(zipPath, outDir)
 }

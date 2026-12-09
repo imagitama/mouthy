@@ -1,5 +1,4 @@
 import integrationInfos from './integrations'
-// import { showNotification } from './notifications'
 import { BackgroundMessageType, EventData, StoredData } from './types'
 
 let storedData: StoredData | null = null
@@ -15,20 +14,19 @@ enum ContentMessageType {
   NewEventData = 'NewEventData',
 }
 
-// enum BackgroundMessageType {
-//   NewStoredData = 'NewStoredData',
-//   NewEventData = 'NewEventData',
-// }
-
 const createButton = (label: string): HTMLElement => {
   console.debug(`[WebExtension.page-script] createButton`, label)
   const elem = document.createElement('button')
-  elem.textContent = label
+  elem.textContent = `Open ${label} tab`
   return elem
 }
 
 const replaceButtons = () => {
-  console.debug('[WebExtension.page-script] replaceButtons', storedData)
+  console.debug(
+    '[WebExtension.page-script] replaceButtons',
+    storedData,
+    eventData,
+  )
 
   const container = document.getElementById('extension-buttons')
   if (!container) throw new Error('Missing id=extension-buttons')
@@ -62,6 +60,10 @@ const replaceButtons = () => {
     return
   }
 
+  const span = document.createElement('span')
+  span.textContent = `Event "${eventData.fields.name}"`
+  container.appendChild(span)
+
   for (const storedIntegrationData of storedData.integrations) {
     const integrationInfo = integrationInfos.find(
       (info) => info.name === storedIntegrationData.name,
@@ -73,7 +75,7 @@ const replaceButtons = () => {
       continue
     }
 
-    const elem = createButton(integrationInfo.name)
+    const elem = createButton(integrationInfo.label)
     elem.addEventListener('click', () => {
       const createEventUrl =
         integrationInfo.createEventUrl ||
@@ -95,8 +97,22 @@ const replaceButtons = () => {
   console.debug('[WebExtension.page-script] replaceButtons.done')
 }
 
-const hydrateData = async (newStoredData: StoredData) => {
-  console.debug(`[WebExtension.page-script] hydrateData`, newStoredData)
+const hydrateData = async () => {
+  const result = await browser.storage.local.get(['storedData', 'eventData'])
+
+  console.debug(`[WebExtension.page-script] hydrateData`, result)
+
+  if (result.storedData) {
+    storedData = result.storedData
+  }
+
+  if (result.eventData) {
+    eventData = result.eventData
+  }
+}
+
+const onNewStoredData = async (newStoredData: StoredData) => {
+  console.debug(`[WebExtension.page-script] onNewStoredData`, newStoredData)
 
   storedData = newStoredData
 
@@ -105,16 +121,12 @@ const hydrateData = async (newStoredData: StoredData) => {
     type: BackgroundMessageType.NewStoredData,
     storedData: newStoredData,
   })
-
-  replaceButtons()
 }
 
 const onNewEventData = async (newEventData: EventData) => {
   console.debug(`[WebExtension.page-script] onNewEventData`, newEventData)
 
   eventData = newEventData
-
-  replaceButtons()
 
   // TODO: confirm why we do this
   await browser.runtime.sendMessage({
@@ -125,7 +137,7 @@ const onNewEventData = async (newEventData: EventData) => {
   // await showNotification(`Event "${eventData.fields.name}" ready for import`)
 }
 
-window.addEventListener('message', (event) => {
+window.addEventListener('message', async (event) => {
   if (event.source !== window) return
   if (event.data?.source !== CONTENT_MESSAGE_SOURCE) return
 
@@ -136,14 +148,17 @@ window.addEventListener('message', (event) => {
 
   switch (event.data.type) {
     case ContentMessageType.PageLoaded:
-      hydrateData(event.data.data)
+      await hydrateData()
       insertExtensionVersion()
+      replaceButtons()
       break
     case ContentMessageType.DataChanged:
-      hydrateData(event.data.data)
+      onNewStoredData(event.data.data)
+      replaceButtons()
       break
     case ContentMessageType.NewEventData:
       onNewEventData(event.data.eventData)
+      replaceButtons()
       break
     default:
       throw new Error(`Unknown type "${event.data.type}"`)

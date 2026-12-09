@@ -8,6 +8,7 @@ const handle = async (
 
   switch (msg.type) {
     case BackgroundMessageType.NewStoredData:
+      console.debug(`[WebExtension.onMessage] storing stored data...`)
       const payload1: Partial<BackgroundStoredData> = {
         storedData: msg.storedData,
       }
@@ -15,6 +16,7 @@ const handle = async (
       return
 
     case BackgroundMessageType.NewEventData:
+      console.debug(`[WebExtension.onMessage] storing event data...`)
       const payload2: Partial<BackgroundStoredData> = {
         eventData: msg.eventData,
       }

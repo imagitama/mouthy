@@ -58,12 +58,20 @@ export const showDialog = (
   message: string,
   onPrimaryAction: () => void,
   // onSecondaryAction: () => void,
+  onTertiaryAction: () => void,
   opts?: {},
 ) => {
+  console.debug(`[WebExtension.integration] Dialog.show`, message)
+
   const container = ensureDialogRoot()
 
   const dialogElem = document.createElement('div')
   dialogElem.className = `dialog`
+
+  const closeDialog = () => {
+    console.debug(`[WebExtension.integration] Dialog.close`)
+    dialogElem.remove()
+  }
 
   const titleElem = document.createElement('span')
   titleElem.className = 'title'
@@ -75,17 +83,19 @@ export const showDialog = (
   contentElem.textContent = message
   dialogElem.appendChild(contentElem)
 
+  dialogElem.appendChild(document.createElement('hr'))
+
   const primaryActionElem = document.createElement('button')
   primaryActionElem.className = 'primary'
   primaryActionElem.textContent = 'Yes'
   primaryActionElem.addEventListener('click', () => {
-    dialogElem.remove()
+    closeDialog()
     onPrimaryAction()
   })
   dialogElem.appendChild(primaryActionElem)
 
   const onSecondaryAction = () => {
-    dialogElem.remove()
+    closeDialog()
   }
 
   const secondaryActionElem = document.createElement('button')
@@ -93,6 +103,19 @@ export const showDialog = (
   secondaryActionElem.textContent = 'No'
   secondaryActionElem.addEventListener('click', onSecondaryAction)
   dialogElem.appendChild(secondaryActionElem)
+
+  const onTertiaryActionClick = () => {
+    closeDialog()
+    onTertiaryAction()
+  }
+
+  dialogElem.appendChild(document.createElement('hr'))
+
+  const tertiaryActionElem = document.createElement('button')
+  tertiaryActionElem.className = 'secondary'
+  tertiaryActionElem.textContent = 'No and clear any event data'
+  tertiaryActionElem.addEventListener('click', onTertiaryActionClick)
+  dialogElem.appendChild(tertiaryActionElem)
 
   container.append(dialogElem)
 
