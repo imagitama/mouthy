@@ -11,6 +11,7 @@ import PrivacyPolicyContainer from '@/containers/privacy-policy'
 import ErrorBoundary from '@/components/error-boundary'
 import { Helmet } from '@unhead/react/helmet'
 import { DEFAULT_PAGE_DESC } from './config'
+import Link from './components/link'
 
 const DEFAULT_PAGE_TITLE = 'Mouthy'
 
@@ -22,7 +23,8 @@ const StyledFooter = styled.div`
 const Footer = () => (
   <StyledFooter>
     &copy; {new Date().getFullYear()}{' '}
-    <a href="https://www.jaredwilliams.com.au">Jared Williams</a>
+    <a href="https://www.jaredwilliams.com.au">Jared Williams</a> |{' '}
+    <Link to={'/privacy-policy'}>Privacy Policy</Link>
   </StyledFooter>
 )
 
