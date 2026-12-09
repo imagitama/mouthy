@@ -270,8 +270,8 @@ const CreateEventForm = () => {
         <SuccessMessage>
           {data.saveEventsInBrowser !== false ? (
             <>
-              Your event "${createdEvent.name}" has been saved into your
-              browser. <br />
+              Your event "{createdEvent.name}" has been saved into your browser.{' '}
+              <br />
               <br />
             </>
           ) : (
