@@ -24,6 +24,12 @@ const integrationInfos: IntegrationInfo[] = [
     getCreateEventUrl: (data) =>
       `https://vrc.tl/admin/event/create?categoryId=1&organizerId=${data.clubId}&promoted=0`,
   },
+  {
+    name: 'vrcpop',
+    label: 'VRC Pop!',
+    getCreateEventUrl: (data) =>
+      `https://vrcpop.com/manage/club/${data.clubId}/events/new`,
+  },
 ]
 
 export default integrationInfos

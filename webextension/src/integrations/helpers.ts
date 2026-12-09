@@ -1,23 +1,43 @@
+/**
+ * Static helper functions for manipulating the DOM.
+ *
+ * Functions should be:
+ * - pure and static (do not mutate state)
+ * - generally Promise-based
+ *
+ * They should:
+ * - throw only if in the name (eg. end in OrThrow)
+ * - only log to console if it's a significant action (eg. "attempt to set a textbox value")
+ */
+
 import { EventData, PerformanceFields, StoredData } from '../types'
 
-const DEFAULT_TIMEOUT = 5_000
+const DEFAULT_TIMEOUT_MS = 5_000
 
 // TODO: promisify for consistency/future-proofing
 export const findElemWithText = <TElem>(
   selector: string,
   text: string,
+  opts?: FindOpts,
 ): TElem | undefined =>
-  [...document.querySelectorAll(selector)].find((b) =>
-    b.textContent?.replace(/\s+/g, ' ').includes(text),
-  ) as TElem | undefined
+  [...(opts?.parent || document).querySelectorAll(selector)].find((b) => {
+    let target = b.textContent?.replace(/\s+/g, ' ')
+    if (opts?.ignoreCase) target = target.toLowerCase()
+    return target.includes(opts?.ignoreCase ? text.toLowerCase() : text)
+  }) as TElem | undefined
 
 // TODO: promisify for consistency/future-proofing
-export const findElem = <TElem>(selector: string): TElem | null =>
-  document.querySelector(selector) as TElem
+export const findElem = <TElem>(
+  selector: string,
+  opts?: FindOpts,
+): TElem | null => (opts?.parent || document).querySelector(selector) as TElem
 
 // TODO: promisify for consistency/future-proofing
-export const findElemOrThrow = <TElem>(selector: string): TElem => {
-  const elem = findElem<TElem>(selector)
+export const findElemOrThrow = <TElem>(
+  selector: string,
+  opts?: FindOpts,
+): TElem => {
+  const elem = findElem<TElem>(selector, opts)
   if (!elem) throw new Error(`Cannot find element with selector ${selector}`)
   return elem
 }
@@ -38,14 +58,14 @@ export const findElems = <TElem>(selector: string): TElem[] =>
 export const waitForElemWithText = <TElem>(
   selector: string,
   text: string,
-  timeoutMs = DEFAULT_TIMEOUT,
+  opts?: FindOpts,
 ): Promise<TElem> =>
   new Promise((resolve, reject) => {
-    const elem = findElemWithText<TElem>(selector, text)
+    const elem = findElemWithText<TElem>(selector, text, opts)
     if (elem) return resolve(elem)
 
     const observer = new MutationObserver(() => {
-      const elem = findElemWithText<TElem>(selector, text)
+      const elem = findElemWithText<TElem>(selector, text, opts)
       if (elem) {
         cleanup()
         resolve(elem)
@@ -55,7 +75,7 @@ export const waitForElemWithText = <TElem>(
     const timer = setTimeout(() => {
       cleanup()
       reject(new Error(`Timed out waiting for button "${text}"`))
-    }, timeoutMs)
+    }, opts?.timeoutMs || DEFAULT_TIMEOUT_MS)
 
     const cleanup = () => {
       observer.disconnect()
@@ -71,14 +91,14 @@ export const waitForElemWithText = <TElem>(
 
 export const waitForElem = <TElem>(
   selector: string,
-  timeoutMs = DEFAULT_TIMEOUT,
+  opts?: FindOpts,
 ): Promise<TElem> =>
   new Promise((resolve, reject) => {
-    const elem = findElem<TElem>(selector)
+    const elem = findElem<TElem>(selector, opts)
     if (elem) return resolve(elem)
 
     const observer = new MutationObserver(() => {
-      const elem = findElem<TElem>(selector)
+      const elem = findElem<TElem>(selector, opts)
       if (elem) {
         cleanup()
         resolve(elem)
@@ -88,7 +108,7 @@ export const waitForElem = <TElem>(
     const timer = setTimeout(() => {
       cleanup()
       reject(new Error(`Timed out waiting for selector "${selector}"`))
-    }, timeoutMs)
+    }, opts?.timeoutMs || DEFAULT_TIMEOUT_MS)
 
     const cleanup = () => {
       observer.disconnect()
@@ -105,15 +125,16 @@ export const waitForElem = <TElem>(
 export const setTextInputValue = async (
   selectorOrElem: string | HTMLInputElement,
   value: string,
+  opts?: FindOpts,
 ): Promise<void> => {
   console.debug(
-    `[WebExtension.integration] set text input value`,
+    `[WebExtension.integration] setTextInputValue`,
     selectorOrElem,
     value,
   )
   const elem =
     typeof selectorOrElem === 'string'
-      ? await waitForElem<HTMLInputElement>(selectorOrElem)
+      ? await waitForElem<HTMLInputElement>(selectorOrElem, opts)
       : selectorOrElem
 
   const nativeSetter = Object.getOwnPropertyDescriptor(
@@ -121,6 +142,46 @@ export const setTextInputValue = async (
     'value',
   )!.set!
   nativeSetter.call(elem, value)
+
+  elem.dispatchEvent(new Event('input', { bubbles: true }))
+  elem.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+export const setSelectValue = async (
+  selectorOrElem: string | HTMLSelectElement,
+  value: string,
+  opts?: FindOpts,
+): Promise<void | false> => {
+  console.debug(
+    `[WebExtension.integration] setSelectValue`,
+    selectorOrElem,
+    value,
+  )
+  const elem =
+    typeof selectorOrElem === 'string'
+      ? await waitForElem<HTMLSelectElement>(selectorOrElem, opts)
+      : selectorOrElem
+
+  const matchingOption = Array.from(elem.options).find(
+    (opt) =>
+      (opts?.ignoreCase ? opt.value.toLowerCase() : opt.value) ===
+      (opts?.ignoreCase ? value.toLowerCase() : value),
+  )
+  if (!matchingOption) {
+    console.debug(
+      `[WebExtension.integration] does not have option "${value}" - returning false`,
+    )
+    return false
+  }
+
+  // match dnb -> DnB
+  const actualValue = matchingOption.value
+
+  const nativeSetter = Object.getOwnPropertyDescriptor(
+    HTMLSelectElement.prototype,
+    'value',
+  )!.set!
+  nativeSetter.call(elem, actualValue)
 
   elem.dispatchEvent(new Event('input', { bubbles: true }))
   elem.dispatchEvent(new Event('change', { bubbles: true }))
@@ -136,7 +197,7 @@ export const setTextareaValue = async (
   value: string,
 ): Promise<void> => {
   console.debug(
-    `[WebExtension.integration] set textarea value`,
+    `[WebExtension.integration] setTextareaValue`,
     selectorOrElem,
     value,
   )
@@ -163,11 +224,7 @@ export const setCheckboxValue = async (
   selector: string,
   value: boolean,
 ): Promise<void> => {
-  console.debug(
-    `[WebExtension.integration] set checkbox input value`,
-    selector,
-    value,
-  )
+  console.debug(`[WebExtension.integration] setCheckboxValue`, selector, value)
   const elem = await waitForElem<HTMLInputElement>(selector)
 
   const nativeSetter = Object.getOwnPropertyDescriptor(
@@ -188,7 +245,7 @@ export const selectRadio = async (
   selector: string,
   index = 0,
 ): Promise<void> => {
-  console.debug(`[WebExtension.integration] select radio`, selector, index)
+  console.debug(`[WebExtension.integration] selectRadio`, selector, index)
 
   let elem = await waitForElem<HTMLInputElement>(selector)
 
@@ -201,11 +258,6 @@ export const selectRadio = async (
       )
     }
   }
-
-  console.debug(`[WebExtension.integration] select radio CLICK`, elem)
-
-  // for timeline's poster form
-  // elem.click()
 
   const nativeSetter = Object.getOwnPropertyDescriptor(
     HTMLInputElement.prototype,
@@ -223,13 +275,35 @@ export const selectRadioByName = async (
   index = 0,
 ): Promise<void> => selectRadio(`input[name="${name}"]`, index)
 
-export const clickButtonWithText = async (text: string) => {
-  const btn = await waitForElemWithText<HTMLButtonElement>('button', text)
+interface FindOpts {
+  parent?: HTMLElement
+  ignoreCase?: boolean
+  timeoutMs?: number
+}
+
+export const clickButton = async (
+  selectorOrElem: string | HTMLButtonElement,
+): Promise<void> => {
+  console.debug(`[WebExtension.integration] clickButton`, selectorOrElem)
+  const elem =
+    typeof selectorOrElem === 'string'
+      ? await findElem<HTMLButtonElement>(selectorOrElem)
+      : selectorOrElem
+  elem?.click()
+}
+
+export const clickButtonWithText = async (text: string, opts?: FindOpts) => {
+  console.debug(`[WebExtension.integration] clickButtonWithText`, text)
+  const btn = await waitForElemWithText<HTMLButtonElement>('button', text, opts)
   btn.click()
 }
 
-export const clickButtonWithName = async (name: string) => {
-  const btn = await waitForElem<HTMLButtonElement>(`button[name="${name}"]`)
+export const clickButtonWithName = async (name: string, opts?: FindOpts) => {
+  console.debug(`[WebExtension.integration] clickButtonWithName`, name)
+  const btn = await waitForElem<HTMLButtonElement>(
+    `button[name="${name}"]`,
+    opts,
+  )
   btn.click()
 }
 
@@ -249,7 +323,7 @@ export const getDataUrlAsDataTransfer = async (
   const isFirefoxContentScript = getIsFirefoxContentScript()
 
   console.debug(
-    `getDataUrlAsDataTransfer`,
+    `[WebExtension.integration] getDataUrlAsDataTransfer`,
     { filename },
     { isFirefoxContentScript },
   )
@@ -280,8 +354,7 @@ export const setFileInputToDataUrl = async (
   console.debug(
     `[WebExtension.integration] setFileInputToDataUrl`,
     selectorOrElem,
-    dataUrl.length,
-    filename,
+    { length: dataUrl.length, filename },
   )
 
   const w = (window as any).wrappedJSObject
@@ -404,4 +477,19 @@ ${timezone ? `${getTimeWithTimezone(perf.startsat, timezone)}: ` : ''}${perf.nam
   }
 
   return newText
+}
+
+export const setAttr = async (
+  selectorOrElem: string | HTMLElement,
+  attrName: string,
+  value: any,
+): Promise<void> => {
+  const elem =
+    typeof selectorOrElem === 'string'
+      ? await findElem<HTMLElement>(selectorOrElem)
+      : selectorOrElem
+  elem?.setAttribute(
+    attrName,
+    typeof value === 'string' ? value : value.toString(),
+  )
 }

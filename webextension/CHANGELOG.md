@@ -1,3 +1,7 @@
+# 1.2.0
+
+- added VRC Pop integration
+
 # 1.1.0
 
 - added VRChat integration

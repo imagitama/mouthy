@@ -1,0 +1,5 @@
+{
+  "patterns": [
+    "https://vrcpop.com/manage/club/*/events*"
+  ]
+}
