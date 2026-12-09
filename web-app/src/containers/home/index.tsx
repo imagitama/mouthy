@@ -152,7 +152,10 @@ const Home = () => {
           </BodyText>
           <Clubs />
           <FormControls>
-            <Heading variant="h3">More platforms coming soon!</Heading>
+            <Heading variant="h3">
+              More platforms coming soon! Want to add your own? Scroll down to
+              "Adding Platforms"
+            </Heading>
           </FormControls>
         </Content>
       </Section>
