@@ -61,7 +61,6 @@ for (const browserName of browserNames) {
 
   const browserManifest = JSON.parse(await readFile(`manifest.json.${browserName}`, 'utf8'))
 
-
   const manifest = JSON.parse(await readFile(path.join('dist', browserName, 'manifest.json'), 'utf8'))
   const version = betaVersion ? `${manifest.version}.${betaVersion}` : manifest.version
   const newManifest = {
@@ -71,7 +70,7 @@ for (const browserName of browserNames) {
     host_permissions: manifest.host_permissions.concat(extraHostPermissions).concat(isDev ? ['http://localhost/*'] : []),
     content_scripts: manifest.content_scripts.concat(extraContentScripts).map(scriptInfo => isDev && scriptInfo.matches.find(item => item.includes('mouthy.work')) ? ({
       ...scriptInfo,
-      matches: ['http://localhost/*']
+      matches: scriptInfo.matches.concat(['http://localhost/*'])
     }) : scriptInfo),
     ...browserManifest
   }

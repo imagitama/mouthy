@@ -312,12 +312,32 @@ export const getIsFirefoxContentScript = (): boolean => {
   return typeof cloneInto === 'function' && w != null
 }
 
+const getDataUrlAsBytes = (
+  dataUrl: string,
+): { bytes: Uint8Array<ArrayBuffer>; mime: string } => {
+  const commaIdx = dataUrl.indexOf(',')
+  const header = dataUrl.slice(0, commaIdx)
+  const payload = dataUrl.slice(commaIdx + 1)
+
+  const mime = header.match(/^data:([^;,]+)/)?.[1] ?? 'application/octet-stream'
+  const isBase64 = /;base64$/i.test(header)
+
+  if (isBase64) {
+    const bin = atob(payload)
+    const bytes = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+    return { bytes, mime }
+  }
+
+  // percent-encoded text
+  return { bytes: new TextEncoder().encode(decodeURIComponent(payload)), mime }
+}
+
 export const getDataUrlAsDataTransfer = async (
   dataUrl: string,
   filename: string,
 ): Promise<DataTransfer> => {
-  const blob = await (await fetch(dataUrl)).blob()
-  const buffer = await blob.arrayBuffer()
+  const { bytes: rawBytes, mime } = getDataUrlAsBytes(dataUrl)
 
   const w = (window as any).wrappedJSObject
   const isFirefoxContentScript = getIsFirefoxContentScript()
@@ -330,16 +350,16 @@ export const getDataUrlAsDataTransfer = async (
 
   // firefox is stricter with files
   if (isFirefoxContentScript) {
-    const bytes = cloneInto!(new Uint8Array(buffer), window)
+    const bytes = cloneInto!(rawBytes, window)
     const parts = cloneInto!([bytes], window)
-    const options = cloneInto!({ type: blob.type }, window)
+    const options = cloneInto!({ type: mime }, window)
     const file = new w.File(parts, filename, options)
     const dt = new w.DataTransfer()
     dt.items.add(file)
 
     return dt
   } else {
-    const file = new File([buffer], filename, { type: blob.type })
+    const file = new File([rawBytes], filename, { type: mime })
     const dt = new DataTransfer()
     dt.items.add(file)
     return dt

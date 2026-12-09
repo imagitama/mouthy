@@ -1,6 +1,7 @@
 # 1.2.0
 
 - added VRC Pop integration
+- fixed `Content-Security-Policy` error when using fetch API to download posters
 
 # 1.1.0
 
