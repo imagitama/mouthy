@@ -5,7 +5,7 @@ export const DISCORD_URL = 'https://discord.gg/aEDgpQ3KWm' // lippy
 export const EMAIL = 'contact@lippystreet.com'
 export const GITHUB_REPO_URL = 'https://github.com/imagitama/mouthy'
 export const DEFAULT_PAGE_DESC =
-  'Pre-fill events on VRChat-related websites like VRChat itself, Lippy, Timeline and more.'
+  'Create an event once and pre-fill fields on VRChat, Lippy, Timeline and VRC Pop using a tiny browser extension.'
 
 export const CONTENT_MAX_WIDTH_PX = 700
 
