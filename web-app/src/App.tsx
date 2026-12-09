@@ -6,6 +6,7 @@ import styled from '@emotion/styled'
 
 import HomeContainer from '@/containers/home'
 import ErrorContainer from '@/containers/error'
+import PrivacyPolicyContainer from '@/containers/privacy-policy'
 
 import ErrorBoundary from '@/components/error-boundary'
 import { Helmet } from '@unhead/react/helmet'
@@ -38,6 +39,11 @@ export default () => {
       </Helmet>
       <CssBaseline />
       <Switch>
+        <Route
+          exact
+          path="/privacy-policy"
+          component={PrivacyPolicyContainer}
+        />
         <Route exact path="/" component={HomeContainer} />
         <Route
           component={() => (
