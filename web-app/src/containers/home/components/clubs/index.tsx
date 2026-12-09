@@ -13,6 +13,7 @@ import useMouthy, { StoredIntegrationData } from '@/hooks/useMouthy'
 import ErrorBoundary from '@/components/error-boundary'
 import NoResultsMessage from '@/components/no-results-message'
 import integrations, { Integration } from '@/integrations'
+import HintText from '@/components/hint-text'
 
 const StyledHeading = styled(Heading)`
   margin: 0.5rem 0 !important;
@@ -102,11 +103,8 @@ const ClubForm = ({ integration }: { integration: Integration }) => {
           )}
           <TableRow>
             <TableCell width="70%">
-              <UrlInput
-                onChange={setUrl}
-                fullWidth
-                placeholder={`eg. ${integration.exampleUrl}`}
-              />
+              <UrlInput onChange={setUrl} fullWidth />
+              <HintText>eg. {integration.exampleUrl}</HintText>
             </TableCell>
             <TableCell width="15%"></TableCell>
             <TableCell width="15%">
