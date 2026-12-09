@@ -1,10 +1,16 @@
 import { ContentMessageType, LATEST_VERSION, sendMessage } from '@/extension'
 import useStorage from './useStorage'
+import { EventFields } from '@/modules/events'
 
 export interface StoredIntegrationData {
   name: string
   rawValue: any
   value: any
+}
+
+export interface EventInfo {
+  event: EventFields
+  createdat: string // iso
 }
 
 export interface StoredData {
@@ -13,6 +19,7 @@ export interface StoredData {
   integrations: StoredIntegrationData[]
   isBeta: boolean // user opted in to beta stuff
   saveEventsInBrowser: boolean
+  events: EventInfo[]
 }
 
 export const defaultData: StoredData = {
@@ -21,6 +28,7 @@ export const defaultData: StoredData = {
   integrations: [],
   isBeta: false,
   saveEventsInBrowser: true,
+  events: [],
 }
 
 const STORAGE_KEY = 'mouthy'

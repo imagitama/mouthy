@@ -1,16 +1,5 @@
 import { EventFields } from '@/modules/events'
-import useStorage from './useStorage'
-
-const STORAGE_KEY = 'events'
-
-const defaultVal = {
-  events: [],
-}
-
-export interface EventInfo {
-  event: EventFields
-  createdat: string // iso
-}
+import useMouthy, { EventInfo } from './useMouthy'
 
 const useEvents = (): [
   EventInfo[],
@@ -18,13 +7,11 @@ const useEvents = (): [
   (index: number) => void,
   () => void
 ] => {
-  const [data, storeData] = useStorage<{ events: EventInfo[] }>(
-    STORAGE_KEY,
-    defaultVal
-  )
+  const [data, storeData] = useMouthy()
 
   const addEvent = (event: EventFields) =>
     storeData({
+      ...data,
       events: data.events.concat({
         createdat: new Date().toISOString(),
         event,
@@ -32,10 +19,15 @@ const useEvents = (): [
     })
   const removeEventByIndex = (index: number) =>
     storeData({
+      ...data,
       events: data.events.filter((_, i) => i !== index),
     })
 
-  const clearAll = () => storeData(defaultVal)
+  const clearAll = () =>
+    storeData({
+      ...data,
+      events: [],
+    })
 
   const eventsToReturn = [...data.events]
   eventsToReturn.sort((eventA, eventB) =>

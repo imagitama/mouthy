@@ -144,7 +144,7 @@ const BetaForm = () => {
                   />
                 </li>
                 <li>Select the extension directory</li>
-                <li>Done!</li>
+                <li>Done - reload this page</li>
               </ol>
             </Column>
             <Column padding>
@@ -154,7 +154,7 @@ const BetaForm = () => {
                 name="Firefox Beta"
               />
               <ol>
-                <li>Download the beta ZIP and extract anywhere</li>
+                <li>Download the beta ZIP</li>
                 <li>
                   Go to{' '}
                   <a
@@ -174,10 +174,8 @@ const BetaForm = () => {
                     width="75%"
                   />
                 </li>
-                <li>
-                  Select <code>manifest.json</code>
-                </li>
-                <li>Done!</li>
+                <li>Select the ZIP file</li>
+                <li>Done - reload this page</li>
               </ol>
             </Column>
           </Columns>

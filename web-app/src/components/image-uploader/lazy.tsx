@@ -68,10 +68,10 @@ const cropImageToBlob = async (
     let outHeight = image.naturalHeight
 
     if (
-      cropSettings.width &&
-      cropSettings.height &&
-      cropSettings.x &&
-      cropSettings.y
+      cropSettings.width !== undefined &&
+      cropSettings.height !== undefined &&
+      cropSettings.x !== undefined &&
+      cropSettings.y !== undefined
     ) {
       const scaleX = image.naturalWidth / image.width
       const scaleY = image.naturalHeight / image.height
@@ -102,10 +102,10 @@ const cropImageToBlob = async (
     ctx.imageSmoothingQuality = 'high'
 
     if (
-      cropSettings.width &&
-      cropSettings.height &&
-      cropSettings.x &&
-      cropSettings.y
+      cropSettings.width !== undefined &&
+      cropSettings.height !== undefined &&
+      cropSettings.x !== undefined &&
+      cropSettings.y !== undefined
     ) {
       const scaleX = image.naturalWidth / image.width
       const scaleY = image.naturalHeight / image.height
