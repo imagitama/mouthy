@@ -23,9 +23,6 @@ const Section = styled.section`
   &:nth-child(even) {
     background-color: rgb(50, 50, 50);
   }
-  & ol {
-    font-size: 125%;
-  }
 `
 const Content = styled.div`
   max-width: 900px;
@@ -120,14 +117,15 @@ const Home = () => {
       <Section>
         <Content>
           <Heading variant="h2">How it works</Heading>
-          <ol>
+          <ol style={{ fontSize: '125%' }}>
             <li>Install the extension in your browser</li>
             <li>Fill out the event form</li>
             <li>Save the event (sends it to the extension)</li>
             <li>
-              Open a new tab for each website and the extension will try and
+              Open a new tab for each website and the extension will offer to
               pre-fill the fields
             </li>
+            <li>You create the event yourself</li>
           </ol>
         </Content>
       </Section>
@@ -152,10 +150,7 @@ const Home = () => {
           </BodyText>
           <Clubs />
           <FormControls>
-            <Heading variant="h3">
-              More platforms coming soon! Want to add your own? Scroll down to
-              "Adding Platforms"
-            </Heading>
+            <Heading variant="h3">More platforms coming soon!</Heading>
           </FormControls>
         </Content>
       </Section>
@@ -173,7 +168,7 @@ const Home = () => {
       </Section>
       <Section>
         <Content>
-          <Heading variant="h2">4. Import events</Heading>
+          <Heading variant="h2">4. Pre-fill events</Heading>
           <BodyText>
             Once you have created an event using the above form, use one of
             these buttons to open a new tab in each website and a pop-up should

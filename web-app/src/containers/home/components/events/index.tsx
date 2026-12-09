@@ -9,7 +9,7 @@ import { ContentMessageType, sendMessage } from '@/extension'
 import { Delete as DeleteIcon } from '@/icons'
 
 import GenericEditor from '@/components/generic-editor'
-import Button, { DeleteButton } from '@/components/button'
+import Button from '@/components/button'
 import ErrorBoundary from '@/components/error-boundary'
 import SuccessMessage from '@/components/success-message'
 import Table, {
@@ -24,6 +24,8 @@ import FormattedDate from '@/components/formatted-date'
 import Heading from '@/components/heading'
 import DialogButton from '@/components/dialog-button'
 import FormControls from '@/components/form-controls'
+import CheckboxInput from '@/components/checkbox-input'
+import Centred from '@/components/centred'
 
 const overrideFields: Partial<Event> = {
   name: 'My Event',
@@ -187,7 +189,7 @@ const ExistingEvents = ({
 
 const CreateEventForm = () => {
   const [createdEvent, setCreatedEvent] = useState<null | Event>(null)
-  const [data] = useMouthy()
+  const [data, storeData] = useMouthy()
   const [, storeEvent] = useEvents()
 
   const onEventCreate = async (event: Partial<Event>) => {
@@ -208,11 +210,13 @@ const CreateEventForm = () => {
       },
     })
 
-    storeEvent({
-      ...event,
-      // TODO: store posters? maybe most recent only?
-      posterurl: null,
-    } as Event)
+    if (data.saveEventsInBrowser) {
+      storeEvent({
+        ...event,
+        // TODO: store posters? maybe most recent only?
+        posterurl: null,
+      } as Event)
+    }
   }
 
   useEffect(() => {
@@ -250,13 +254,30 @@ const CreateEventForm = () => {
         scrollDisabled
         itemTypeSingular="Event"
       />
+      <Centred>
+        <CheckboxInput
+          label="Save event in my browser"
+          value={data.saveEventsInBrowser !== false}
+          onChange={(newVal) =>
+            storeData({
+              ...data,
+              saveEventsInBrowser: newVal,
+            })
+          }
+        />
+      </Centred>
       {createdEvent && (
         <SuccessMessage>
-          Your event "{createdEvent.name}" is now stored locally in your
-          browser.
-          <br />
-          <br />
-          It has been loaded into the extension (if installed).
+          {data.saveEventsInBrowser !== false ? (
+            <>
+              Your event "${createdEvent.name}" has been saved into your
+              browser. <br />
+              <br />
+            </>
+          ) : (
+            ''
+          )}
+          The event has been loaded into the extension (if installed).
           <br />
           <br />
           You can now click the buttons below to start prefilling.

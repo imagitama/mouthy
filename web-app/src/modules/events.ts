@@ -3,6 +3,16 @@ export enum EventCategory {
   Other = 'other',
 }
 
+export interface EventSettings {
+  timezone: string | undefined
+  appendPerformancesToDescription: boolean | undefined
+}
+
+export const defaultEventSettings: EventSettings = {
+  timezone: undefined,
+  appendPerformancesToDescription: true,
+}
+
 export interface EventFields extends Record<string, unknown> {
   // clubid: string;
   vrchatinstanceid: string | null // null to find VRC group instance
@@ -21,6 +31,7 @@ export interface EventFields extends Record<string, unknown> {
   // isbackground: boolean
   genres: string[]
   tags: string[]
+  settings: EventSettings | null
 }
 
 export interface Event extends EventFields {}

@@ -8,14 +8,14 @@ const Root = styled.div`
   text-align: center;
 
   & button {
-    padding: 1rem;
+    padding: 0.5rem;
     font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif;
-    font-size: 150%;
-    margin-right: 0.5rem;
+    font-size: 100%;
+    margin-left: 0.5rem;
     background: none;
     appearance: none;
     color: #fff;
-    border: 1px solid #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
     cursor: pointer;
     border-radius: ${({ theme }: { theme?: CustomTheme }) =>
       theme!.shape.borderRadius}px;
@@ -27,7 +27,7 @@ const Import = () => {
   return (
     <Root>
       <CheckboxInput
-        label="Enable Extension"
+        label="Enable pre-fill"
         value={data.enabled}
         onChange={(newVal) =>
           storeData({
@@ -39,6 +39,7 @@ const Import = () => {
       <br />
       <br />
       <div id="extension-buttons" />
+      <br />
       <InfoMessage title="No buttons visible?">
         Ensure you have the extension installed and up to date, you have clubs
         defined and you have clicked the "Add Event" button above.

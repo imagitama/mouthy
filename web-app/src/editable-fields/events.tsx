@@ -1,6 +1,6 @@
 import { fieldTypes } from '@/generic-forms'
 import { CustomEditableField, EditableField } from './'
-import { type Event } from '@/modules/events'
+import { defaultEventSettings, type Event } from '@/modules/events'
 import { nsfwRules } from '@/config'
 import PerformancesEditor from '@/components/performances-editor'
 import { commonGenres, eventTags, lessCommonGenres, worldTags } from '@/tags'
@@ -9,6 +9,7 @@ import VrchatInstanceIdInput from '@/components/vrchat-instance-id-input'
 import { nsfwHint as lippyNsfwHint } from '@/integrations/lippy'
 import { nsfwHint as vrctlNsfwHint } from '@/integrations/vrc-tl'
 import { PerformanceFields } from '@/modules/performances'
+import EventSettingsEditor from '@/components/event-settings-editor'
 
 // 2:3 standard movie size
 // NOTE: atlassing is configured for 2:3
@@ -38,7 +39,9 @@ const editableFields: EditableField<Event>[] = [
     name: 'description',
     label: 'Description',
     type: fieldTypes.textMarkdown,
-    hint: 'Explain what your event is, who can come, how to join.',
+    hint: `Explain what your event is, who can come, how to join.
+    
+Some platforms do not support Markdown formatting so they will be shown as text only.`,
     isRequired: true,
   },
   {
@@ -123,6 +126,18 @@ const editableFields: EditableField<Event>[] = [
       />
     ),
   },
+  {
+    name: 'settings',
+    label: 'Settings',
+    type: fieldTypes.custom,
+    default: null,
+    renderer: ({ value, onChange }) => (
+      <EventSettingsEditor
+        value={value || defaultEventSettings}
+        onChange={onChange}
+      />
+    ),
+  } as CustomEditableField<Event, 'settings'>,
   // TODO: support this?
   // {
   //   name: 'vrchatinstanceid',

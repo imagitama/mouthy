@@ -14,10 +14,21 @@ import {
   FIREFOX_EXTENSION_URL,
   getIsVersionOutdated,
   getIsVersionVeryOutdated,
+  LATEST_BETA_VERSION,
   LATEST_VERSION,
 } from '@/extension'
 import { useEffect, useRef, useState } from 'react'
 import WarningMessage from '@/components/warning-message'
+import CheckboxInput from '@/components/checkbox-input'
+import useMouthy from '@/hooks/useMouthy'
+import Expander from '@/components/expander'
+import Heading from '@/components/heading'
+import Columns from '@/components/columns'
+import Column from '@/components/column'
+
+import chromeLoadUnpackedUrl from './assets/chrome-load-unpacked.png'
+import firefoxLoadTemporaryUrl from './assets/firefox-load-temporary.png'
+import Centred from '@/components/centred'
 
 const InstalledVersion = styled.div``
 
@@ -28,13 +39,15 @@ const Wrapper = styled.div`
   color: ${colorPalette.positive};
 `
 
-const Root = styled.div`
-  text-align: center;
-`
+const Root = styled.div``
 
 const StyledCheckIcon = styled(CheckIcon)`
   font-size: 150%;
   margin-right: 0.5rem;
+`
+const Screenshot = styled.img`
+  margin: 0.5rem 0;
+  box-shadow: 0 0 1rem #000;
 `
 
 const ExtensionStatus = () => {
@@ -85,6 +98,84 @@ const ExtensionStatus = () => {
   )
 }
 
+const BetaForm = () => {
+  const [data, storeData] = useMouthy()
+  return (
+    <>
+      <Centred>
+        <CheckboxInput
+          label="Use beta"
+          value={data.isBeta === true}
+          onChange={(newVal) => storeData({ ...data, isBeta: newVal })}
+        />
+      </Centred>
+      {data.isBeta && (
+        <Expander defaultExpanded={true}>
+          <Centred>Latest beta version: {LATEST_BETA_VERSION}</Centred>
+          <Columns padding>
+            <Column padding>
+              <Heading variant="h4">Chrome</Heading>
+              <ol>
+                <li>Download the beta ZIP and extract anywhere</li>
+                <li>
+                  Go to{' '}
+                  <a
+                    href="chrome://extensions"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    chrome://extensions
+                  </a>{' '}
+                  (you might need to copy this URL into a new tab)
+                </li>
+                <li>
+                  Load unpacked extension:
+                  <br />
+                  <Screenshot
+                    src={chromeLoadUnpackedUrl}
+                    alt="Chrome load unpacked extension screenshot"
+                    width="75%"
+                  />
+                </li>
+                <li>Select the extension directory</li>
+                <li>Done!</li>
+              </ol>
+            </Column>
+            <Column padding>
+              <Heading variant="h4">Firefox</Heading>
+              <ol>
+                <li>Download the beta ZIP and extract anywhere</li>
+                <li>
+                  Go to{' '}
+                  <a
+                    href="about:debugging#/runtime/this-firefox"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    about:debugging#/runtime/this-firefox
+                  </a>{' '}
+                  (you might need to copy this URL into a new tab)
+                </li>
+                <li>
+                  Load temporary add-on:
+                  <br />
+                  <Screenshot
+                    src={firefoxLoadTemporaryUrl}
+                    alt="Firefox load temporary add-on screenshot"
+                    width="75%"
+                  />
+                </li>
+                <li>
+                  Select <code>manifest.json</code>
+                </li>
+                <li>Done!</li>
+              </ol>
+            </Column>
+          </Columns>
+        </Expander>
+      )}
+    </>
+  )
+}
+
 const Extension = () => {
   const browserFamily = getBrowserFamily()
 
@@ -98,21 +189,24 @@ const Extension = () => {
   return (
     <ErrorBoundary>
       <Root>
-        <Button
-          size="large"
-          icon={<DownloadIcon />}
-          url={
-            browserFamily === BrowserFamily.Firefox
-              ? FIREFOX_EXTENSION_URL
-              : CHROME_EXTENSION_URL
-          }>
-          Install {browserFamily} Extension
-        </Button>
-        <br />
-        <br />
-        Latest version: &nbsp; {LATEST_VERSION}
-        <br />
-        <ExtensionStatus />
+        <Centred>
+          <Button
+            size="large"
+            icon={<DownloadIcon />}
+            url={
+              browserFamily === BrowserFamily.Firefox
+                ? FIREFOX_EXTENSION_URL
+                : CHROME_EXTENSION_URL
+            }>
+            Install {browserFamily} Extension
+          </Button>
+          <br />
+          <br />
+          Latest version: &nbsp; {LATEST_VERSION}
+          <br />
+          <ExtensionStatus />
+        </Centred>
+        <BetaForm />
       </Root>
     </ErrorBoundary>
   )

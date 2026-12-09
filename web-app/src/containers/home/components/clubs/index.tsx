@@ -118,11 +118,16 @@ const ClubForm = ({ integration }: { integration: Integration }) => {
 }
 
 const Clubs = () => {
+  const [data] = useMouthy()
   return (
     <ErrorBoundary>
-      {integrations.map((integ) => (
-        <ClubForm key={integ.name} integration={integ} />
-      ))}
+      {integrations
+        .filter((integ) =>
+          data.isBeta !== true ? integ.isBeta !== true : true
+        )
+        .map((integ) => (
+          <ClubForm key={integ.name} integration={integ} />
+        ))}
     </ErrorBoundary>
   )
 }
