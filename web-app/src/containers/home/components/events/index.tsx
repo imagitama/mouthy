@@ -280,7 +280,7 @@ const CreateEventForm = () => {
           The event has been loaded into the extension (if installed).
           <br />
           <br />
-          You can now click the buttons below to start prefilling.
+          You can now click the buttons below to start pre-filling.
         </SuccessMessage>
       )}
     </>
