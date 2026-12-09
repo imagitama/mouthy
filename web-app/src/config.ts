@@ -1,6 +1,6 @@
 export const BUSINESS_NAME = '' // privacy policy, TOS, DMCA, etc.
 export const BUSINESS_DESC = ''
-export const WEBSITE_FULL_URL = 'https//mouthy.work' // never www.
+export const WEBSITE_FULL_URL = 'https://mouthy.work' // never www.
 export const DISCORD_URL = 'https://discord.gg/aEDgpQ3KWm' // lippy
 export const EMAIL = 'contact@lippystreet.com'
 export const GITHUB_REPO_URL = 'https://github.com/imagitama/mouthy'
