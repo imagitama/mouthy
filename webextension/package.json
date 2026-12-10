@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:dist": "node build.mjs",
     "build:dev": "node build.mjs --dev",
     "build:beta": "node build.mjs --beta",
     "typecheck": "tsc --noEmit"
