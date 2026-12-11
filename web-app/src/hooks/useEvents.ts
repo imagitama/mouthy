@@ -12,7 +12,7 @@ const useEvents = (): [
   const addEvent = (event: EventFields) =>
     storeData({
       ...data,
-      events: data.events.concat({
+      events: (data.events || []).concat({
         createdat: new Date().toISOString(),
         event,
       }),
@@ -20,7 +20,7 @@ const useEvents = (): [
   const removeEventByIndex = (index: number) =>
     storeData({
       ...data,
-      events: data.events.filter((_, i) => i !== index),
+      events: (data.events || []).filter((_, i) => i !== index),
     })
 
   const clearAll = () =>
@@ -29,7 +29,7 @@ const useEvents = (): [
       events: [],
     })
 
-  const eventsToReturn = [...data.events]
+  const eventsToReturn = [...(data.events || [])]
   eventsToReturn.sort((eventA, eventB) =>
     eventB.createdat.localeCompare(eventA.createdat)
   )
