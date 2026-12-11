@@ -18,7 +18,6 @@ const integration: Integration = {
   getClubId,
   exampleUrl:
     'https://vrchat.com/home/group/grp_3cd9eaf5-e61d-4d74-a1a8-f10f1c9763c4',
-  isBeta: true,
   compatibility: {
     fields: {
       vrchatinstanceid: false,

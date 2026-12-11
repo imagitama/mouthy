@@ -13,7 +13,6 @@ const integration: Integration = {
   getClubId,
   exampleUrl:
     'https://vrcpop.com/manage/club/grp_3cd9eaf5-e61d-4d74-a1a8-f10f1c9763c4/events',
-  isBeta: true,
   compatibility: {
     fields: {
       vrchatinstanceid: false,
