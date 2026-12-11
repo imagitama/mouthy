@@ -404,7 +404,7 @@ const PerformancesEditor = ({
 
   if (!slots.length)
     return (
-      <ErrorMessage hintText="">
+      <ErrorMessage hintText="" title="">
         You cannot configure any performances: your event has weird start or end
         dates
       </ErrorMessage>
@@ -412,7 +412,7 @@ const PerformancesEditor = ({
 
   if (slots.length > 1000)
     return (
-      <ErrorMessage hintText="">
+      <ErrorMessage hintText="" title="">
         You cannot configure any performances: your event duration is way too
         long
       </ErrorMessage>

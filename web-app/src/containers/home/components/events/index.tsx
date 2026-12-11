@@ -56,7 +56,7 @@ const overrideFields: Partial<Event> = {
     'wrld_6ad41169-1631-40b6-8a8d-491cc39c408b:92902~group(grp_d49c108b-dcf4-49b5-8efa-5cfce12f6c9c)~groupAccessType(plus)~ageGate~region(us)',
 }
 
-const LIMIT = 3
+const LIMIT = 2
 
 const ExistingEvents = ({
   setFormFields,

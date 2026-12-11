@@ -1,4 +1,5 @@
 import styled from '@emotion/styled'
+import SouthIcon from '@mui/icons-material/South'
 
 import { DEFAULT_PAGE_DESC, DISCORD_URL } from '@/config'
 import Heading from '@/components/heading'
@@ -10,9 +11,7 @@ import Clubs from './components/clubs'
 import Events from './components/events'
 import Backup from './components/backup'
 import Import from './components/import'
-import diagramUrl from './assets/diagram.png'
-import useScrolling from '@/hooks/useScrolling'
-import { useCallback, useRef, useState } from 'react'
+import { useRef } from 'react'
 import Button from '@/components/button'
 import { scrollToElement } from '@/utils'
 import FormControls from '@/components/form-controls'
@@ -54,36 +53,20 @@ const Gap = styled.div`
   margin-top: 1rem;
 `
 
-const ScrollToEventsButton = styled(Button)`
-  position: fixed;
-  bottom: 0.25rem;
-  left: 50%;
-  transform: translateX(-25%);
-  z-index: 999;
-`
-
 const ScrollToEvents = ({
   onClickScrollToEvents,
 }: {
   onClickScrollToEvents: () => void
 }) => {
-  const [isVisible, setIsVisible] = useState(true)
-  const onScroll = useCallback(
-    (amount: number) => setIsVisible(amount < 50),
-    []
-  )
-  useScrolling(onScroll)
-
-  if (!isVisible) return null
-
   return (
-    <ScrollToEventsButton
+    <Button
+      icon={<SouthIcon />}
       onClick={onClickScrollToEvents}
       color="secondary"
       size="large"
-      hollow={false}>
+      iconSide="right">
       Scroll To Events
-    </ScrollToEventsButton>
+    </Button>
   )
 }
 
@@ -113,6 +96,9 @@ const Home = () => {
             If you have issues, bug reports or feedback please join the Lippy{' '}
             <a href={DISCORD_URL}>Discord</a> and report it there.
           </BodyText>
+          <FormControls>
+            <ScrollToEvents onClickScrollToEvents={onClickScrollToEvents} />
+          </FormControls>
         </Content>
       </Section>
       <Section>
@@ -230,7 +216,6 @@ const Home = () => {
           </ErrorBoundary>
         </Content>
       </Section>
-      <ScrollToEvents onClickScrollToEvents={onClickScrollToEvents} />
     </Root>
   )
 }

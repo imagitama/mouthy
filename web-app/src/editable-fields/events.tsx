@@ -51,7 +51,7 @@ Some platforms do not support Markdown formatting so they will be shown as text 
     },
     default: [],
     isRequired: true,
-    hint: 'Help people find and filter your event.',
+    hint: 'Help people find your event. On some sites like VRC Pop only the first genre is used.',
   },
   {
     name: 'tags',

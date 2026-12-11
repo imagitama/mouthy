@@ -25,30 +25,37 @@ const Root = styled.div`
 const Import = () => {
   const [data, storeData] = useMouthy()
   return (
-    <Root>
-      <CheckboxInput
-        label="Enable pre-fill"
-        value={data.enabled}
-        onChange={(newVal) =>
-          storeData({
-            ...data,
-            enabled: newVal,
-          })
-        }
-      />
-      <br />
-      <br />
-      <div id="extension-buttons" />
-      <br />
+    <>
+      <Root>
+        <CheckboxInput
+          label="Enable pre-fill"
+          value={data.enabled}
+          onChange={(newVal) =>
+            storeData({
+              ...data,
+              enabled: newVal,
+            })
+          }
+        />
+        <br />
+        <br />
+        <div id="extension-buttons" />
+        <br />
+      </Root>
       <InfoMessage title="No buttons visible?">
-        Ensure you have the extension installed and up to date, you have clubs
-        defined and you have clicked the "Add Event" button above.
+        Ensure:
+        <br />
+        you have the extension installed and up to date,
+        <br />
+        you have clubs defined,
+        <br />
+        you have clicked the "Add Event" button above.
         <br />
         <br />
         If you want to re-use an old event, click the "Use This Event" button to
         fill in the form then click "Add Event".
       </InfoMessage>
-    </Root>
+    </>
   )
 }
 

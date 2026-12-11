@@ -3,14 +3,14 @@ import styled from '@emotion/styled'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import CloseIcon from '@mui/icons-material/Close'
 
+import editableFields from '@/editable-fields/events'
+import integrations, { CompatibilityValue } from '@/integrations'
+
 import Table from '@/components/responsive-table'
-import TableBody from '@mui/material/TableBody'
+import { TableBody } from '@/components/responsive-table'
 import { TableCell } from '@/components/responsive-table'
 import { TableHead } from '@/components/responsive-table'
 import { TableRow } from '@/components/responsive-table'
-import editableFields from '@/editable-fields/events'
-import integrations, { CompatibilityValue } from '@/integrations'
-import { EventFields } from '@/modules/events'
 import StatusText from '@/components/status-text'
 
 const StyledStatus = styled.div`
@@ -21,13 +21,7 @@ const Label = styled.div`
   font-size: 75%;
 `
 
-const Status = ({
-  name,
-  value,
-}: {
-  name: keyof EventFields
-  value: CompatibilityValue
-}) => {
+const Status = ({ value }: { value: CompatibilityValue }) => {
   const isCompatible = Array.isArray(value) ? value[0] : value
   const text = Array.isArray(value) ? (
     <StyledStatus>
@@ -58,14 +52,11 @@ const CompatibilityTable = () => {
       </TableHead>
       <TableBody>
         {integrations.map((integ) => (
-          <TableRow>
+          <TableRow key={integ.name}>
             <TableCell>{integ.label}</TableCell>
             {fields.map((field) => (
               <TableCell key={field.name}>
-                <Status
-                  name={field.name}
-                  value={integ.compatibility.fields[field.name]}
-                />
+                <Status value={integ.compatibility.fields[field.name]} />
               </TableCell>
             ))}
           </TableRow>

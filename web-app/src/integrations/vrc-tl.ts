@@ -20,7 +20,10 @@ const integration: Integration = {
       description: true,
       posterurl: true,
       isadult: true,
-      startsat: true,
+      startsat: [
+        true,
+        'Must be the same as first performance or between 15 and 60 mins',
+      ],
       endsat: true,
       genres: false,
       tags: false,

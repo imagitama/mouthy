@@ -21,7 +21,7 @@ const integration: Integration = {
       description: true,
       posterurl: true,
       isadult: true,
-      startsat: true,
+      startsat: [true, 'Can start 1 hour before first performance'],
       endsat: true,
       genres: [true, 'Only the first genre is used'],
       tags: false,

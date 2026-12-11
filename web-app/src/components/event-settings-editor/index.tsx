@@ -21,10 +21,6 @@ const EventSettingsEditor = ({
     )
   return (
     <>
-      <TimezoneSelect
-        value={value?.timezone}
-        onChange={(tz) => onFieldChange('timezone', tz)}
-      />
       <CheckboxInput
         label="Append performances to description"
         value={value?.appendPerformancesToDescription === true}
@@ -36,6 +32,18 @@ const EventSettingsEditor = ({
         If a platform does not support performances (like VRChat) we can append
         a list of performances into the event description.
       </HintText>
+      <div>
+        <p>When performances are added to description use this timezone:</p>
+        <TimezoneSelect
+          value={value?.timezone}
+          onChange={(tz) => onFieldChange('timezone', tz)}
+        />
+        <br />
+        <HintText>
+          If no timezone is selected no times will be shown next to
+          performances.
+        </HintText>
+      </div>
     </>
   )
 }
