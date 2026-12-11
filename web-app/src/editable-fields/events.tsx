@@ -1,13 +1,8 @@
 import { fieldTypes } from '@/generic-forms'
 import { CustomEditableField, EditableField } from './'
 import { defaultEventSettings, type Event } from '@/modules/events'
-import { nsfwRules } from '@/config'
 import PerformancesEditor from '@/components/performances-editor'
 import { commonGenres, eventTags, lessCommonGenres, worldTags } from '@/tags'
-import VrchatInstanceIdInput from '@/components/vrchat-instance-id-input'
-
-import { nsfwHint as lippyNsfwHint } from '@/integrations/lippy'
-import { nsfwHint as vrctlNsfwHint } from '@/integrations/vrc-tl'
 import { PerformanceFields } from '@/modules/performances'
 import EventSettingsEditor from '@/components/event-settings-editor'
 

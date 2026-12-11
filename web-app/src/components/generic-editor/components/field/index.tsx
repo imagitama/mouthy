@@ -119,7 +119,7 @@ const Field = ({
       <AccordionDetails className={classes.content}>
         <FormControl fullWidth>{children}</FormControl>
         {editableField.hint && (
-          <FormHelperText>
+          <FormHelperText component={'div'}>
             <Markdown source={editableField.hint} />
           </FormHelperText>
         )}
@@ -137,7 +137,7 @@ const Field = ({
       )}
       {children}
       {editableField.hint && (
-        <FormHelperText>
+        <FormHelperText component={'div'}>
           <Markdown source={editableField.hint} />
         </FormHelperText>
       )}

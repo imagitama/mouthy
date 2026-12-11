@@ -501,3 +501,9 @@ export function getPrefersBritishSpelling() {
 export const getIsNullOrEmpty = (str: string | null): boolean => {
   return !str
 }
+
+export const moveToStart = (arr: any[], index: number) => {
+  const [item] = arr.splice(index, 1)
+  arr.unshift(item)
+  return arr
+}

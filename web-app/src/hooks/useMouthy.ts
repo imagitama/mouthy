@@ -4,6 +4,7 @@ import { EventFields } from '@/modules/events'
 
 export interface StoredIntegrationData {
   name: string
+  label: string
   rawValue: any
   value: any
 }

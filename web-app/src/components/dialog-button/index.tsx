@@ -1,6 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import Button, { ButtonProps } from '../button'
 import Dialog, { DialogProps } from '../dialog'
+
+import { Delete as DeleteIcon } from '@/icons'
+import FormControls from '../form-controls'
 
 type Props = {
   dialog:
@@ -17,20 +20,45 @@ function renderDialog(dialog: Props['dialog'], close: () => void) {
   return dialog({ close })
 }
 
-const DialogButton = (buttonProps: Props) => {
+const DialogButton = (props: Props) => {
   const [isOpen, setIsOpen] = useState(false)
+  const buttonProps = {
+    ...props,
+    dialog: undefined,
+  }
   return (
     <>
       {isOpen && (
         <Dialog
           onClose={() => setIsOpen(false)}
           {...(buttonProps.dialogProps || {})}>
-          {renderDialog(buttonProps.dialog, () => setIsOpen(false))}
+          {renderDialog(props.dialog, () => setIsOpen(false))}
         </Dialog>
       )}
       <Button onClick={() => setIsOpen(!isOpen)} {...buttonProps} />
     </>
   )
 }
+
+export const DeleteDialogButton = (props: Omit<Props, 'dialog'>) => (
+  <DialogButton
+    dialog={({ close }) => (
+      <>
+        Are you sure you want to delete?
+        <FormControls>
+          <Button icon={<DeleteIcon />} onClick={props.onClick}>
+            Delete
+          </Button>
+          <Button onClick={close} color="secondary">
+            Cancel
+          </Button>
+        </FormControls>
+      </>
+    )}
+    icon={<DeleteIcon />}
+    color="secondary"
+    {...props}
+  />
+)
 
 export default DialogButton

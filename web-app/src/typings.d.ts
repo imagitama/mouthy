@@ -18,7 +18,7 @@ declare module '*.webp' {
   export default String()
 }
 
-declare module '*.json?raw' {
+declare module '*?raw' {
   export default String()
 }
 

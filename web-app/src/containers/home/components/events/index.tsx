@@ -22,7 +22,7 @@ import NoResultsMessage from '@/components/no-results-message'
 import useEvents from '@/hooks/useEvents'
 import FormattedDate from '@/components/formatted-date'
 import Heading from '@/components/heading'
-import DialogButton from '@/components/dialog-button'
+import DialogButton, { DeleteDialogButton } from '@/components/dialog-button'
 import FormControls from '@/components/form-controls'
 import CheckboxInput from '@/components/checkbox-input'
 import Centred from '@/components/centred'
@@ -92,7 +92,7 @@ const ExistingEvents = ({
       <TableBody>
         {events.length ? (
           eventsToShow.map((eventInfo, i) => (
-            <TableRow>
+            <TableRow key={eventInfo.createdat}>
               <TableCell>{eventInfo.event.name}</TableCell>
               <TableCell>
                 <FormattedDate
@@ -108,20 +108,7 @@ const ExistingEvents = ({
                 (<FormattedDate date={eventInfo.createdat} />)
               </TableCell>
               <TableCell>
-                <DialogButton
-                  dialog={
-                    <>
-                      Are you sure you want to delete?
-                      <FormControls>
-                        <Button onClick={() => onRemoveByIndex(i)}>
-                          Delete!
-                        </Button>
-                      </FormControls>
-                    </>
-                  }
-                  icon={<DeleteIcon />}
-                  color="secondary"
-                />{' '}
+                <DeleteDialogButton onClick={() => onRemoveByIndex(i)} />
                 <DialogButton
                   color="secondary"
                   dialog={({ close }) => (

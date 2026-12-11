@@ -1,3 +1,5 @@
+import { PerformanceFields } from './performances'
+
 export enum EventCategory {
   Music = 'music',
   Other = 'other',
@@ -31,6 +33,7 @@ export interface EventFields extends Record<string, unknown> {
   // isbackground: boolean
   genres: string[]
   tags: string[]
+  performances: PerformanceFields[]
   settings: EventSettings | null
 }
 

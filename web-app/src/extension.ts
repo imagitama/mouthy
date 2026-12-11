@@ -3,10 +3,11 @@ import { WEBSITE_FULL_URL } from './config'
 import { inDevelopment } from './environment'
 
 // TODO: find out how to get the "latest" version OR just upload to somewhere
-export const LATEST_VERSION = '1.0.0'
+export const LATEST_VERSION = '1.2.0'
 export const FIREFOX_EXTENSION_URL =
-  'https://addons.mozilla.org/firefox/downloads/file/5368012/736ab8caea69475f8331-1.0.0.xpi'
-export const CHROME_EXTENSION_URL = ''
+  'https://addons.mozilla.org/en-US/firefox/addon/mouthy'
+export const CHROME_EXTENSION_URL =
+  'https://chromewebstore.google.com/detail/mouthy/hblihapfkcdejeamofpflgkkobcnbknl'
 
 export const LATEST_BETA_VERSION = '1.2.0.2'
 export const CHROME_BETA_EXTENSION_URL = `${

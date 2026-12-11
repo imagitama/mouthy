@@ -1,10 +1,10 @@
 import styled from '@emotion/styled'
-
 import CheckIcon from '@mui/icons-material/Check'
+
+import changelogText from '../../../../../../CHANGELOG.md?raw'
 
 import { BrowserFamily, getBrowserFamily } from '@/utils/browsers'
 
-import Button from '@/components/button'
 import ErrorMessage from '@/components/error-message'
 import { colorPalette } from '@/config'
 import ErrorBoundary from '@/components/error-boundary'
@@ -32,6 +32,9 @@ import firefoxLoadTemporaryUrl from './assets/firefox-load-temporary.png'
 import Centred from '@/components/centred'
 import DownloadExtensionButton from '@/components/download-extension-button'
 import HintText from '@/components/hint-text'
+import { InfoIconWithTooltip } from '@/components/tooltip'
+import DialogButton from '@/components/dialog-button'
+import Markdown from '@/components/markdown'
 
 const InstalledVersion = styled.div``
 
@@ -215,7 +218,17 @@ const Extension = () => {
           </HintText>
           <br />
           <br />
-          Latest version: &nbsp; {LATEST_VERSION}
+          Latest version: &nbsp; {LATEST_VERSION}{' '}
+          <DialogButton
+            dialog={
+              <>
+                <Markdown source={changelogText} />
+              </>
+            }
+            size="small"
+            color="secondary">
+            Changelog
+          </DialogButton>
           <br />
           <ExtensionStatus />
         </Centred>

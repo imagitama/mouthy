@@ -1,6 +1,32 @@
-export const getClubId = (url: string): string | null => {
-  const match = url.match(/\/organizer\/detail\/(\d+)/);
-  return match ? match[1] : null;
-};
+import type { Integration } from './'
 
-export const nsfwHint = ``;
+export const getClubId = (url: string): string | null => {
+  const match = url.match(/\/organizer\/detail\/(\d+)/)
+  return match ? match[1] : null
+}
+
+const integration: Integration = {
+  name: 'vrc.tl',
+  label: 'Timeline (vrc.tl)',
+  getClubId,
+  exampleUrl: 'https://vrc.tl/admin/organizer/detail/2336',
+  compatibility: {
+    fields: {
+      vrchatinstanceid: [
+        false,
+        'You can have their bot inside your VRChat group',
+      ],
+      name: true,
+      description: true,
+      posterurl: true,
+      isadult: true,
+      startsat: true,
+      endsat: true,
+      genres: false,
+      tags: false,
+      performances: [true, 'Genres not supported'],
+    },
+  },
+}
+
+export default integration

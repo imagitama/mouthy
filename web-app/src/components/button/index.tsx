@@ -224,21 +224,26 @@ const Anchor = ({
   children: React.ReactNode
   openInNewTab?: boolean
   downloadFilename?: string
-}) =>
-  url.startsWith('/') ? (
-    <Link to={url} {...props}>
+}) => {
+  const anchorProps: any = {
+    ...props,
+  }
+  delete anchorProps.isDisabled
+  return url.startsWith('/') ? (
+    <Link to={url} {...anchorProps}>
       {children}
     </Link>
   ) : (
     <a
-      href={url || undefined}
+      href={url}
       target={openInNewTab ? '_blank' : undefined}
       rel="noopener noreferrer"
       download={downloadFilename}
-      {...props}>
+      {...anchorProps}>
       {children}
     </a>
   )
+}
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -287,6 +292,11 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const isIconOnly = children === undefined || children === null
 
+    const materialButtonProps: any = {
+      ...props,
+    }
+    delete materialButtonProps.isDisabled
+
     const contents = (
       <MaterialButton
         ref={ref}
@@ -315,8 +325,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         classes={{
           disabled: classes.disabled,
         }}
-        href={url}
-        {...props}>
+        href={url || undefined}
+        {...materialButtonProps}>
         {iconToUse}
         <span>
           {' '}

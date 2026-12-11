@@ -16,6 +16,7 @@ import { useCallback, useRef, useState } from 'react'
 import Button from '@/components/button'
 import { scrollToElement } from '@/utils'
 import FormControls from '@/components/form-controls'
+import CompatibilityTable from './components/compatibility'
 
 const Root = styled.div``
 const Section = styled.section`
@@ -183,6 +184,12 @@ const Home = () => {
           <ErrorBoundary>
             <Import />
           </ErrorBoundary>
+        </Content>
+      </Section>
+      <Section>
+        <Content>
+          <Heading variant="h2">Compatibility</Heading>
+          <CompatibilityTable />
         </Content>
       </Section>
       <Section>

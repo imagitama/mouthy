@@ -49,13 +49,13 @@ const ColorPickerButton = ({
       {isOpen && (
         <Dialog onClose={onClickDone}>
           <Heading variant="h1">Color Picker</Heading>
-          <p>Pick a color:</p>
+          <div>Pick a color:</div>
           <Sketch
             color={value ? rgbaToHsva(value) : undefined}
             onChange={(color) => onChange(color.rgba)}
           />
           {value && (
-            <p>
+            <div>
               You have chosen:{' '}
               <div
                 style={{
@@ -63,7 +63,7 @@ const ColorPickerButton = ({
                   height: '20px',
                   backgroundColor: `rgba(${value.r},${value.g},${value.b},${value.a})`,
                 }}></div>
-            </p>
+            </div>
           )}
           <Button onClick={onClickDone}>Done</Button>
         </Dialog>

@@ -74,6 +74,10 @@ export type Props = Omit<TextFieldProps, 'size'> & {
 
 const TextInput = ({ id, button, label, topMargin, ...props }: Props) => {
   const classes = useStyles()
+  const textFieldProps = {
+    ...props,
+  }
+  delete textFieldProps.isDisabled
   return (
     <FormControl
       className={classNames({
@@ -96,7 +100,7 @@ const TextInput = ({ id, button, label, topMargin, ...props }: Props) => {
               root: classes.input,
             },
           }}
-          {...props}
+          {...textFieldProps}
         />
         {button
           ? React.cloneElement(button, { className: classes.button })
