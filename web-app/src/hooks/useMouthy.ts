@@ -40,7 +40,16 @@ const useMouthy = (): [StoredData, (newVal: StoredData) => void] => {
   const storeAndNotify = (newData: StoredData) => {
     console.debug(`useMouthy.storeAndNotify`, newData)
     store(newData)
-    sendMessage(ContentMessageType.DataChanged, { data: newData })
+    const integrationsToSend = newData.integrations.filter(
+      (integ, index, arr) =>
+        arr.findIndex((i) => i.name === integ.name) === index
+    )
+    sendMessage(ContentMessageType.DataChanged, {
+      data: {
+        ...newData,
+        integrations: integrationsToSend,
+      },
+    })
   }
 
   // console.debug(`useMouthy`, data)
