@@ -10,6 +10,7 @@ export interface Compatibility {
   fields: {
     [K in keyof Omit<EventFields, 'settings'>]: CompatibilityValue
   }
+  otherFields?: string[]
 }
 
 export interface Integration {

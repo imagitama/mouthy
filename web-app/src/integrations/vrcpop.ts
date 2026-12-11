@@ -20,13 +20,20 @@ const integration: Integration = {
       name: true,
       description: true,
       posterurl: true,
-      isadult: true,
+      isadult: [false, 'You must set this yourself'],
       startsat: [true, 'Can start 1 hour before first performance'],
       endsat: true,
       genres: [true, 'Only the first genre is used'],
       tags: false,
       performances: [true, 'Only the first genre is used'],
     },
+    otherFields: [
+      'Energy',
+      'Scene zone',
+      'Twitch stream',
+      'Open deck',
+      'Quest compatible',
+    ],
   },
 }
 

@@ -21,7 +21,7 @@ import CompatibilityTable from './components/compatibility'
 
 const Root = styled.div``
 const Section = styled.section`
-  padding: 1rem 0;
+  padding: 1rem;
   &:nth-child(even) {
     background-color: rgb(50, 50, 50);
   }
@@ -216,10 +216,8 @@ const Home = () => {
         </Content>
       </Section>
       <Section>
-        <Content>
-          <Heading variant="h2">Compatibility</Heading>
-          <CompatibilityTable />
-        </Content>
+        <Heading variant="h2">Compatibility</Heading>
+        <CompatibilityTable />
       </Section>
       <Section>
         <Content>

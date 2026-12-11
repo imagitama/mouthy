@@ -32,6 +32,7 @@ const integration: Integration = {
       tags: [true, 'Maximum 5 tags'],
       performances: [false, 'Can append to description'],
     },
+    otherFields: ['Category', 'Platform', 'Languages'],
   },
 }
 

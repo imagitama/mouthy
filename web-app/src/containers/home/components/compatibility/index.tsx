@@ -12,9 +12,11 @@ import { TableCell } from '@/components/responsive-table'
 import { TableHead } from '@/components/responsive-table'
 import { TableRow } from '@/components/responsive-table'
 import StatusText from '@/components/status-text'
+import { InfoIconWithTooltip } from '@/components/tooltip'
+import { Fragment } from 'react'
 
 const StyledStatus = styled.div`
-  max-width: 200px;
+  max-width: 150px;
 `
 const Label = styled.div`
   white-space: normal;
@@ -48,6 +50,10 @@ const CompatibilityTable = () => {
           {fields.map((field) => (
             <TableCell key={field.name}>{field.label}</TableCell>
           ))}
+          <TableCell>
+            Other fields{' '}
+            <InfoIconWithTooltip title="You may need to fill these fields out yourself" />
+          </TableCell>
         </TableRow>
       </TableHead>
       <TableBody>
@@ -59,6 +65,16 @@ const CompatibilityTable = () => {
                 <Status value={integ.compatibility.fields[field.name]} />
               </TableCell>
             ))}
+            <TableCell>
+              <small>
+                {integ.compatibility.otherFields?.map((fieldName, i) => (
+                  <Fragment key={fieldName}>
+                    {i > 0 && <br />}
+                    {fieldName}
+                  </Fragment>
+                ))}
+              </small>
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>

@@ -19,7 +19,7 @@ const integration: Integration = {
       name: true,
       description: true,
       posterurl: true,
-      isadult: true,
+      isadult: [false, 'You must set this yourself'],
       startsat: [
         true,
         'Must be the same as first performance or between 15 and 60 mins',
@@ -29,6 +29,7 @@ const integration: Integration = {
       tags: false,
       performances: [true, 'Performer genres not supported'],
     },
+    otherFields: ['Event tags'],
   },
 }
 

@@ -33,6 +33,7 @@ const integration: Integration = {
       tags: true,
       performances: true,
     },
+    otherFields: ['Category'],
   },
 }
 
