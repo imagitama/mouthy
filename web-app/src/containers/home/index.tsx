@@ -1,10 +1,12 @@
 import styled from '@emotion/styled'
 import SouthIcon from '@mui/icons-material/South'
+import GitHubIcon from '@mui/icons-material/GitHub'
 
-import { DEFAULT_PAGE_DESC, DISCORD_URL } from '@/config'
+import { DEFAULT_PAGE_DESC, DISCORD_URL, GITHUB_REPO_URL } from '@/config'
 import Heading from '@/components/heading'
 import ErrorBoundary from '@/components/error-boundary'
 import { ReactComponent as Logo } from '@/assets/images/logo.svg'
+import { Discord as DiscordIcon } from '@/icons'
 
 import Extension from './components/extension'
 import Clubs from './components/clubs'
@@ -70,6 +72,33 @@ const ScrollToEvents = ({
   )
 }
 
+const Menu = styled.menu`
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  top: 0;
+  right: 0;
+  & ul,
+  & li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+  }
+  & li a {
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  & svg {
+    font-size: 150%;
+    width: 1em;
+    height: 1em;
+    fill: #fff;
+  }
+`
+
 const Home = () => {
   const eventsRef = useRef<null | HTMLDivElement>(null)
   const onClickScrollToEvents = () => {
@@ -78,6 +107,20 @@ const Home = () => {
   }
   return (
     <Root>
+      <Menu>
+        <ul>
+          <li>
+            <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer">
+              <GitHubIcon />
+            </a>
+          </li>
+          <li>
+            <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+              <DiscordIcon />
+            </a>
+          </li>
+        </ul>
+      </Menu>
       <Section>
         <Content>
           <LogoAnchor href={'/'}>

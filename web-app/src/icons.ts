@@ -18,3 +18,5 @@ export const Delete = React.lazy(() => import('@mui/icons-material/Delete').then
 export const Submit = React.lazy(() => import('@mui/icons-material/Check').then(result => result.default))
 export const Add = React.lazy(() => import('@mui/icons-material/Add').then(result => result.default))
 export const Remove = React.lazy(() => import('@mui/icons-material/Remove').then(result => result.default))
+
+export const Discord = React.lazy(() => import('./assets/images/icons/discord.svg').then(result => ({ default: result.ReactComponent })))

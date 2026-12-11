@@ -27,7 +27,7 @@ const integration: Integration = {
       endsat: true,
       genres: false,
       tags: false,
-      performances: [true, 'Genres not supported'],
+      performances: [true, 'Performer genres not supported'],
     },
   },
 }

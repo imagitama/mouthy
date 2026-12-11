@@ -209,12 +209,12 @@ const Extension = () => {
                 : CHROME_EXTENSION_URL
             }
             name={browserFamily}
-            isDisabled
+            isDisabled={browserFamily === BrowserFamily.Firefox}
           />
           <br />
           <HintText>
-            The Chrome and Firefox extensions are pending approval. For now
-            please use the beta below.
+            The Firefox extension is pending approval. For now please use the
+            beta below.
           </HintText>
           <br />
           <br />

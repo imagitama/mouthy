@@ -65,7 +65,7 @@ Some platforms do not support Markdown formatting so they will be shown as text 
     },
     default: [],
     isRequired: true,
-    hint: 'Help people find and filter your event. Indicate to people what they might expect like flashing lights.',
+    hint: 'Help people find and filter your event. Indicate to people what they might expect like flashing lights. The first few tags are the most important.',
   },
   {
     name: 'isadult',
